@@ -1,0 +1,460 @@
+#!/usr/bin/env python3
+"""Builds every page of hashrate-reserve.shop into plain HTML files.
+
+Run from the repo root:  python3 tools/build.py
+Edit the settings and machine list below, run the script, then commit the result.
+"""
+from html import escape
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+SITE = "Bitcoin Hashrate Reserve"
+DOMAIN = "hashrate-reserve.shop"
+
+# ---- Settings to fill in before the shop opens -------------------------------
+CONTACT_EMAIL = ""          # for example: support@hashrate-reserve.shop
+SELL_FORM_URL = ""          # link to the Google Form for people selling a machine
+SHOP_OPEN = False           # True once checkout exists
+
+MACHINES = [
+    {
+        "slug": "hs-box",
+        "name": "Goldshell HS-Box",
+        "short": "HS-Box",
+        "tagline": "A quiet desktop miner that runs from one power cable.",
+        "watts": 230,
+        "min_psu": 290,
+        "price_xbt": "",        # for example: "0.75"
+        "in_stock": 0,
+        "condition": "Used and tested",
+        "psu_included": False,
+    },
+    {
+        "slug": "kd-box",
+        "name": "Goldshell KD-Box",
+        "short": "KD-Box",
+        "tagline": "The lowest power draw on the shelf, in the same small case.",
+        "watts": 205,
+        "min_psu": 260,
+        "price_xbt": "",
+        "in_stock": 0,
+        "condition": "Used and tested",
+        "psu_included": False,
+    },
+]
+# ------------------------------------------------------------------------------
+
+NAV = [
+    ("/shop/", "Shop"),
+    ("/sell/", "Sell"),
+    ("/start/", "Start here"),
+    ("/guides/", "Guides"),
+    ("/faq/", "Support"),
+]
+
+
+def page(path, title, description, body, current=""):
+    cur = ' aria-current="page"'
+    nav = "".join(
+        f'<li><a href="{href}"{cur if href == current else ""}>{label}</a></li>'
+        for href, label in NAV
+    )
+    full_title = SITE if path == "" else f"{title} | {SITE}"
+    notice = (
+        "Every order is paid in XBT."
+        if SHOP_OPEN
+        else "Opening soon. Every order will be paid in XBT."
+    )
+    html = f"""<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{escape(full_title)}</title>
+<meta name="description" content="{escape(description)}">
+<meta property="og:title" content="{escape(full_title)}">
+<meta property="og:description" content="{escape(description)}">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://{DOMAIN}/{path}">
+<meta property="og:image" content="https://{DOMAIN}/assets/img/hashrate-reserve-3.jpeg">
+<link rel="canonical" href="https://{DOMAIN}/{path}">
+<link rel="icon" href="/assets/img/hashrate-reserve-1.jpeg" type="image/jpeg">
+<link rel="preload" href="/assets/fonts/archivo.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/assets/site.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<p class="notice">{notice}</p>
+<header class="top">
+  <div class="wrap top-row">
+    <a class="brand" href="/"><img src="/assets/img/hashrate-reserve-2.jpeg" width="473" height="173" alt="{SITE}"></a>
+    <nav aria-label="Main"><ul class="nav">{nav}</ul></nav>
+  </div>
+</header>
+<main id="main">
+{body}
+</main>
+<footer class="foot">
+  <div class="wrap foot-row">
+    <div>
+      <p class="foot-name">{SITE}</p>
+      <p>Mining machines for Bitcoin on BLAKE2b, paid in XBT.</p>
+    </div>
+    <ul>
+      <li><a href="/shipping-returns/">Shipping and returns</a></li>
+      <li><a href="/faq/">FAQ</a></li>
+      <li><a href="/contact/">Contact</a></li>
+    </ul>
+    <ul>
+      <li><a href="/terms/">Terms</a></li>
+      <li><a href="/privacy/">Privacy</a></li>
+    </ul>
+    <ul>
+      <li><a href="https://crossbillwallet.com">Crossbill Wallet</a></li>
+      <li><a href="https://github.com/crossbill-wallet/kdbox-dashboard">Crossbill Mining Dashboard</a></li>
+      <li><a href="https://swapsha.com">SwapSha</a></li>
+    </ul>
+  </div>
+</footer>
+</body>
+</html>
+"""
+    out = ROOT / path / "index.html"
+    out.parent.mkdir(parents=True, exist_ok=True)
+    out.write_text(html, encoding="utf-8")
+
+
+def price_line(m):
+    return f'{m["price_xbt"]} XBT' if m["price_xbt"] else "Price to be announced"
+
+
+def stock_line(m):
+    if m["in_stock"] > 0 and SHOP_OPEN:
+        return '<span class="stock in">In stock</span>'
+    if SHOP_OPEN:
+        return '<span class="stock out">Sold out</span>'
+    return '<span class="stock soon">Coming soon</span>'
+
+
+def psu_line(m):
+    return "PSU included" if m["psu_included"] else "PSU sold separately"
+
+
+def card(m):
+    return f"""<li class="card">
+  <a class="card-tile" href="/shop/{m['slug']}/" tabindex="-1" aria-hidden="true"><span>{m['short']}</span></a>
+  <div class="card-body">
+    {stock_line(m)}
+    <h3><a href="/shop/{m['slug']}/">{m['name']}</a></h3>
+    <p class="card-tag">{m['tagline']}</p>
+    <dl class="card-specs">
+      <div><dt>Power</dt><dd>{m['watts']} W, one 6-pin 12V cable</dd></div>
+      <div><dt>Supply</dt><dd>{psu_line(m)}</dd></div>
+      <div><dt>Noise</dt><dd>35 dB</dd></div>
+      <div><dt>Condition</dt><dd>{m['condition']}</dd></div>
+    </dl>
+    <p class="card-price">{price_line(m)}</p>
+    <a class="button" href="/shop/{m['slug']}/">View machine</a>
+  </div>
+</li>"""
+
+
+def grid():
+    return '<ul class="grid">' + "".join(card(m) for m in MACHINES) + "</ul>"
+
+
+def contact_html():
+    if CONTACT_EMAIL:
+        return f'<a href="mailto:{CONTACT_EMAIL}">{CONTACT_EMAIL}</a>'
+    return "a contact address that will be posted here before the shop opens"
+
+
+# ---- Home --------------------------------------------------------------------
+page(
+    "",
+    SITE,
+    "Mining machines for Bitcoin on BLAKE2b, priced and paid in XBT.",
+    f"""<section class="hero">
+  <div class="wrap hero-row">
+    <div>
+      <h1>Mining machines for Bitcoin on BLAKE2b</h1>
+      <p class="lede">Small, quiet machines for your first shelf of hashrate. Priced and paid in XBT.</p>
+      <p class="hero-actions"><a class="button" href="#machines">Shop machines</a> <a class="text-link" href="/start/">New to mining? Start here</a></p>
+    </div>
+    <img class="hero-mark" src="/assets/img/hashrate-reserve-1.jpeg" width="390" height="390" alt="">
+  </div>
+</section>
+
+<section class="band" id="machines" aria-labelledby="machines-title">
+  <div class="wrap">
+    <h2 id="machines-title">Machines</h2>
+    {grid()}
+  </div>
+</section>
+
+<section class="wrap block" aria-labelledby="steps-title">
+  <h2 id="steps-title">From box to mining in three steps</h2>
+  <ol class="steps">
+    <li><h3>Pick a machine and a power supply</h3><p>Every machine page lists exactly which power supplies fit it.</p></li>
+    <li><h3>Plug in power and Ethernet</h3><p>One power cable and one network cable. No tools.</p></li>
+    <li><h3>Point it at a pool and your wallet</h3><p>Enter a pool address and your own XBT address, then let it run.</p></li>
+  </ol>
+  <p><a class="text-link" href="/start/">Read the full getting started guide</a></p>
+</section>
+
+<section class="wrap block" aria-labelledby="sell-title">
+  <div class="callout">
+    <div>
+      <h2 id="sell-title">Have a machine to sell?</h2>
+      <p>We buy KD-Box and HS-Box miners and pay in XBT.</p>
+    </div>
+    <a class="button quiet" href="/sell/">Sell your machine</a>
+  </div>
+</section>
+
+<section class="wrap block" aria-labelledby="projects-title">
+  <h2 id="projects-title">From the same workbench</h2>
+  <ul class="projects">
+    <li><a href="https://crossbillwallet.com">Crossbill Wallet</a><p>A wallet for XBT on iPhone and StartOS. A good place to receive what your machine earns.</p></li>
+    <li><a href="https://github.com/crossbill-wallet/kdbox-dashboard">Crossbill Mining Dashboard</a><p>One screen for your KD-Box and HS-Box miners, running on your own StartOS server.</p></li>
+    <li><a href="https://swapsha.com">SwapSha</a><p>A swap between Spamcoin (SHA256) and Bitcoin (BLAKE2b). In development.</p></li>
+  </ul>
+</section>""",
+)
+
+# ---- Shop --------------------------------------------------------------------
+page(
+    "shop/",
+    "Shop",
+    "All mining machines for sale at Bitcoin Hashrate Reserve.",
+    f"""<section class="wrap block page-head">
+  <h1>Shop</h1>
+  <p class="lede">Showing all {len(MACHINES)} machines.</p>
+</section>
+<section class="band"><div class="wrap">{grid()}</div></section>""",
+    current="/shop/",
+)
+
+# ---- Machine pages -----------------------------------------------------------
+for m in MACHINES:
+    buy = (
+        '<a class="button" href="/cart/">Add to cart</a>'
+        if SHOP_OPEN and m["in_stock"] > 0
+        else '<span class="button disabled" aria-disabled="true">Opening soon</span>'
+    )
+    page(
+        f"shop/{m['slug']}/",
+        m["name"],
+        f"{m['name']}: {m['watts']} W, one 6-pin 12V cable. {m['tagline']}",
+        f"""<section class="wrap block">
+  <p class="crumbs"><a href="/shop/">Shop</a> / {m['name']}</p>
+  <div class="product">
+    <div class="product-tile"><span>{m['short']}</span></div>
+    <div>
+      {stock_line(m)}
+      <h1>{m['name']}</h1>
+      <p class="lede">{m['tagline']}</p>
+      <p class="product-price">{price_line(m)}</p>
+      <p>{buy}</p>
+      <p class="fine">{m['condition']}. {psu_line(m)}.</p>
+    </div>
+  </div>
+</section>
+
+<section class="wrap block two-col">
+  <div>
+    <h2>Specifications</h2>
+    <table class="specs">
+      <tr><th scope="row">Power at the wall</th><td>{m['watts']} W, give or take 5%</td></tr>
+      <tr><th scope="row">Power input</th><td>One 6-pin (2x3) cable, 12V</td></tr>
+      <tr><th scope="row">Noise</th><td>35 dB</td></tr>
+      <tr><th scope="row">Size</th><td>175 x 150 x 84 mm</td></tr>
+      <tr><th scope="row">Weight</th><td>2 kg</td></tr>
+      <tr><th scope="row">Network</th><td>Ethernet</td></tr>
+      <tr><th scope="row">Condition</th><td>{m['condition']}</td></tr>
+    </table>
+    <p class="fine">Power, noise, size and weight are the manufacturer's stock figures.</p>
+  </div>
+  <div>
+    <h2>Power supply options</h2>
+    <p>This machine needs a 12V supply with one 6-pin (2x3) plug. Goldshell's rule: 80% of the supply's rated watts must cover the machine, so one {m['short']} needs {m['min_psu']} W or more.</p>
+    <ul class="psu">
+      <li><h3>For one machine</h3><p>A 12V supply rated 300 W or more with a 6-pin plug.</p></li>
+      <li><h3>For up to four machines</h3><p><a href="https://goldshell.com/?p=7534">Goldshell 1200W PSU</a>, made for the Box series.</p></li>
+      <li><h3>For up to five machines</h3><p>Goldshell 1500W PSU. It has 1,200 W usable by the same rule, as long as your unit has five cables.</p></li>
+    </ul>
+    <p class="warn">Goldshell warns that ATX computer power supplies can shorten the life of the machine. Supplies rated 240 W are too small.</p>
+  </div>
+</section>
+
+<section class="wrap block">
+  <div class="callout">
+    <div><h2>First machine?</h2><p>See what else you need before you order.</p></div>
+    <a class="button quiet" href="/start/">Start here</a>
+  </div>
+</section>""",
+        current="/shop/",
+    )
+
+# ---- Sell --------------------------------------------------------------------
+sell_action = (
+    f'<p><a class="button" href="{SELL_FORM_URL}">Open the selling form</a></p>'
+    if SELL_FORM_URL
+    else f"<p>The selling form is being set up. Until then, send the details below to {contact_html()}.</p>"
+)
+page(
+    "sell/",
+    "Sell your machine",
+    "Sell your KD-Box or HS-Box miner to Bitcoin Hashrate Reserve and get paid in XBT.",
+    f"""<section class="wrap block page-head narrow">
+  <h1>Sell your machine</h1>
+  <p class="lede">We buy Goldshell KD-Box and HS-Box miners and pay in XBT.</p>
+  {sell_action}
+  <h2>What to tell us</h2>
+  <ul class="plain">
+    <li>The model: KD-Box or HS-Box.</li>
+    <li>Whether it powers on and hashes today.</li>
+    <li>Whether a power supply comes with it, and which one.</li>
+    <li>Any damage, missing screws or noisy fans.</li>
+    <li>Your asking price in XBT.</li>
+    <li>Clear photos of the front, back and label.</li>
+    <li>The country you would ship from.</li>
+  </ul>
+  <h2>How it works</h2>
+  <ol class="plain">
+    <li>You send the details.</li>
+    <li>We reply with an offer in XBT, or a reason if we pass.</li>
+    <li>If you accept, we agree shipping and payment terms in writing before anything moves.</li>
+  </ol>
+</section>""",
+    current="/sell/",
+)
+
+# ---- Start here --------------------------------------------------------------
+page(
+    "start/",
+    "Start here",
+    "What you need to start mining Bitcoin on BLAKE2b at home.",
+    """<section class="wrap block page-head narrow">
+  <h1>Start here</h1>
+  <p class="lede">Everything a first machine needs, in plain terms.</p>
+
+  <h2>What you need</h2>
+  <ul class="plain">
+    <li><strong>A machine.</strong> A <a href="/shop/kd-box/">KD-Box</a> or an <a href="/shop/hs-box/">HS-Box</a>.</li>
+    <li><strong>A power supply.</strong> Each machine page lists the ones that fit. Most machines are sold without one.</li>
+    <li><strong>A wall outlet.</strong> One machine draws 205 to 230 W, about the same as a desktop computer.</li>
+    <li><strong>An Ethernet cable and a free port on your router.</strong></li>
+    <li><strong>An XBT address you control</strong>, so your earnings go straight to you. <a href="https://crossbillwallet.com">Crossbill Wallet</a> can give you one.</li>
+    <li><strong>A pool to mine with</strong>, or your own node if you run one.</li>
+  </ul>
+
+  <h2>Where to put it</h2>
+  <ul class="plain">
+    <li>Somewhere with moving air. All the power a machine draws comes back out as heat.</li>
+    <li>Off the carpet and away from curtains, with the fan side clear.</li>
+    <li>These machines are rated at 35 dB, about as loud as a quiet room fan.</li>
+  </ul>
+
+  <h2>What to expect</h2>
+  <ul class="plain">
+    <li>Mining income changes every day with the network and the price. Nobody can promise a return.</li>
+    <li>Your electricity bill goes up. Multiply the machine's watts by your power rate before you buy.</li>
+    <li>A small machine finds rewards through a pool in small, regular pieces.</li>
+  </ul>
+
+  <p><a class="button" href="/shop/">Shop machines</a></p>
+</section>""",
+    current="/start/",
+)
+
+# ---- Guides ------------------------------------------------------------------
+page(
+    "guides/",
+    "Guides",
+    "Setup guides for the machines sold at Bitcoin Hashrate Reserve.",
+    """<section class="wrap block page-head narrow">
+  <h1>Guides</h1>
+  <p class="lede">One setup guide per machine, written for a first-time miner.</p>
+  <ul class="plain">
+    <li><strong>Setting up a KD-Box.</strong> Being written.</li>
+    <li><strong>Setting up an HS-Box.</strong> Being written.</li>
+    <li><strong>Choosing a power supply.</strong> See the power section on each <a href="/shop/">machine page</a>.</li>
+  </ul>
+  <p>New to all of this? <a href="/start/">Start here</a>.</p>
+</section>""",
+    current="/guides/",
+)
+
+# ---- FAQ ---------------------------------------------------------------------
+page(
+    "faq/",
+    "FAQ",
+    "Common questions about buying from Bitcoin Hashrate Reserve.",
+    f"""<section class="wrap block page-head narrow">
+  <h1>Questions and answers</h1>
+  <h2>How do I pay?</h2>
+  <p>In XBT only. There are no cards, bank transfers or other coins.</p>
+  <h2>When does the shop open?</h2>
+  <p>Soon. Prices and stock will appear on the machine pages when it does.</p>
+  <h2>Do machines come with a power supply?</h2>
+  <p>Each listing says "PSU included" or "PSU sold separately". If it is sold separately, the machine page lists the supplies that fit.</p>
+  <h2>What do these machines mine?</h2>
+  <p>Bitcoin on BLAKE2b. That is the only chain this shop serves.</p>
+  <h2>Can I sell you my machine?</h2>
+  <p>Yes. See <a href="/sell/">Sell your machine</a>.</p>
+  <h2>How do I reach you?</h2>
+  <p>Through {contact_html()}.</p>
+</section>""",
+    current="/faq/",
+)
+
+# ---- Policy and contact pages ------------------------------------------------
+page(
+    "shipping-returns/",
+    "Shipping and returns",
+    "Shipping and returns at Bitcoin Hashrate Reserve.",
+    """<section class="wrap block page-head narrow">
+  <h1>Shipping and returns</h1>
+  <p class="lede">The full shipping and returns policy will be posted here before the shop takes its first order.</p>
+  <p>It will cover where we ship, how long orders take, what happens if a machine arrives damaged, and how returns work.</p>
+</section>""",
+)
+
+page(
+    "contact/",
+    "Contact",
+    "How to contact Bitcoin Hashrate Reserve.",
+    f"""<section class="wrap block page-head narrow">
+  <h1>Contact</h1>
+  <p class="lede">You can reach the shop through {contact_html()}.</p>
+  <p>Selling a machine? The details we need are on the <a href="/sell/">Sell</a> page.</p>
+</section>""",
+)
+
+page(
+    "terms/",
+    "Terms",
+    "Terms of sale at Bitcoin Hashrate Reserve.",
+    """<section class="wrap block page-head narrow">
+  <h1>Terms</h1>
+  <p class="lede">The terms of sale will be posted here before the shop takes its first order.</p>
+</section>""",
+)
+
+page(
+    "privacy/",
+    "Privacy",
+    "What this website does and does not collect.",
+    """<section class="wrap block page-head narrow">
+  <h1>Privacy</h1>
+  <p class="lede">This website sets no cookies and runs no trackers or analytics.</p>
+  <ul class="plain">
+    <li>The pages, fonts and images all load from this site. Nothing is fetched from third parties.</li>
+    <li>The site is hosted on GitHub Pages. GitHub may log visitor IP addresses, as any web host does.</li>
+    <li>When ordering opens, this page will be updated to say what order details are collected and why.</li>
+  </ul>
+</section>""",
+)
+
+print("Built", len(list(ROOT.glob("**/index.html"))), "pages")
