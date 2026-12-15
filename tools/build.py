@@ -15,7 +15,8 @@ DOMAIN = "hashrate-reserve.shop"
 CONTACT_EMAIL = "finchly6819@hashrate-reserve.shop"
 SELL_FORM_URL = "https://docs.google.com/forms/d/e/1FAIpQLSe4_5IUXlLhsTw_6vuwOPwTtZD0_LIXpIt_vXqVzehCOKks4Q/viewform"
 SELL_FORM_HEIGHT = 1812    # height in pixels from the Google Forms embed code
-SHOP_OPEN = False           # True once checkout exists
+PRELAUNCH = True            # True shows "Opening soon" and "Coming soon". Set False on opening day.
+PAY_URL = "https://pay.hashrate-reserve.shop"
 
 MACHINES = [
     {
@@ -25,8 +26,6 @@ MACHINES = [
         "tagline": "A quiet desktop miner that runs from one power cable.",
         "watts": 230,
         "min_psu": 290,
-        "usd_peg": 400,         # never shown; the page shows the XBT amount only
-        "in_stock": 0,
         "condition": "Used and tested",
         "psu_included": False,
     },
@@ -37,8 +36,6 @@ MACHINES = [
         "tagline": "The lowest power draw on the shelf, in the same small case.",
         "watts": 205,
         "min_psu": 260,
-        "usd_peg": 400,
-        "in_stock": 0,
         "condition": "Used and tested",
         "psu_included": False,
     },
@@ -54,7 +51,7 @@ NAV = [
 ]
 
 
-def page(path, title, description, body, current=""):
+def page(path, title, description, body, current="", scripts=(), frames="", referrer=""):
     cur = ' aria-current="page"'
     nav = "".join(
         f'<li><a href="{href}"{cur if href == current else ""}>{label}</a></li>'
@@ -62,14 +59,24 @@ def page(path, title, description, body, current=""):
     )
     full_title = SITE if path == "" else f"{title} | {SITE}"
     notice = (
-        "Every order is paid in XBT."
-        if SHOP_OPEN
-        else "Opening soon. Every order will be paid in XBT."
+        "Opening soon. Every order will be paid in XBT."
+        if PRELAUNCH
+        else "Every order is paid in XBT."
     )
+    # Only this site's own files may run, and pages may only talk to the shop's payment service.
+    csp = (
+        f"default-src 'self'; connect-src {PAY_URL}; img-src 'self' data:; "
+        "style-src 'self' 'unsafe-inline'; script-src 'self'; base-uri 'self'; form-action 'self'; "
+        + (f"frame-src {frames}" if frames else "frame-src 'none'")
+    )
+    script_tags = "".join(f'<script src="/assets/{name}" defer></script>\n' for name in ("shop.js", *scripts))
+    referrer_tag = f'<meta name="referrer" content="{referrer}">\n' if referrer else ""
     html = f"""<!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-prelaunch="{1 if PRELAUNCH else 0}">
 <head>
 <meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="{csp}">
+{referrer_tag}
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{escape(full_title)}</title>
 <meta name="description" content="{escape(description)}">
@@ -117,8 +124,7 @@ def page(path, title, description, body, current=""):
     </ul>
   </div>
 </footer>
-<script src="/assets/price.js" defer></script>
-</body>
+{script_tags}</body>
 </html>
 """
     out = ROOT / path / "index.html"
@@ -127,20 +133,18 @@ def page(path, title, description, body, current=""):
 
 
 def price_line(m):
-    """Live XBT price, filled in by assets/price.js from the xbt.live feed."""
+    """Live XBT price. Filled in by assets/shop.js from the shop's payment service."""
     return (
-        f'<span class="live-price" data-peg="{m["usd_peg"]}" aria-live="polite">Loading price</span>'
+        f'<span class="live-price" data-price="{m["slug"]}" aria-live="polite">Loading price</span>'
         '<span class="price-note">Live price, follows the market. Data: <a href="https://xbt.live">xbt.live</a></span>'
-        '<noscript><span class="price-note">Turn on JavaScript to see the live price.</span></noscript>'
+        '<noscript><span class="price-note">Turn on JavaScript to see the live price and to order.</span></noscript>'
     )
 
 
 def stock_line(m):
-    if m["in_stock"] > 0 and SHOP_OPEN:
-        return '<span class="stock in">In stock</span>'
-    if SHOP_OPEN:
-        return '<span class="stock out">Sold out</span>'
-    return '<span class="stock soon">Coming soon</span>'
+    """Stock badge. assets/shop.js changes it to In stock, Sold out or Ordering is paused."""
+    word = "Coming soon" if PRELAUNCH else "Checking stock"
+    return f'<span class="stock soon" data-stock="{m["slug"]}">{word}</span>'
 
 
 def psu_line(m):
@@ -245,9 +249,8 @@ page(
 # ---- Machine pages -----------------------------------------------------------
 for m in MACHINES:
     buy = (
-        '<a class="button" href="/cart/">Add to cart</a>'
-        if SHOP_OPEN and m["in_stock"] > 0
-        else '<span class="button disabled" aria-disabled="true">Opening soon</span>'
+        f'<a class="button disabled" data-buy="{m["slug"]}" href="/checkout/?model={m["slug"]}" '
+        f'aria-disabled="true">{"Coming soon" if PRELAUNCH else "Checking stock"}</a>'
     )
     page(
         f"shop/{m['slug']}/",
@@ -340,6 +343,7 @@ page(
   {sell_form}
 </section>""",
     current="/sell/",
+    frames="https://docs.google.com",
 )
 
 # ---- Start here --------------------------------------------------------------
@@ -409,6 +413,10 @@ page(
   <p>In XBT only. There are no cards, bank transfers or other coins.</p>
   <h2>Why does the price change?</h2>
   <p>Each machine has a steady value, and the page shows what that is worth in XBT right now. When the XBT market price moves, the XBT amount moves with it. The price data comes from <a href="https://xbt.live">xbt.live</a>.</p>
+  <h2>How long is my price held?</h2>
+  <p>When you place an order, your XBT price is locked for a short time, shown as a countdown on your order page. Once your payment is seen on the network, the clock stops.</p>
+  <h2>My payment is taking a long time. Is that a problem?</h2>
+  <p>No. A payment sent with a very low network fee can take a while to confirm. Your price stays locked from the moment the payment is first seen, and your order page updates by itself.</p>
   <h2>When does the shop open?</h2>
   <p>Soon. Stock will appear on the machine pages when it does.</p>
   <h2>Do machines come with a power supply?</h2>
@@ -421,6 +429,102 @@ page(
   <p>Through {contact_html()}.</p>
 </section>""",
     current="/faq/",
+)
+
+# ---- Checkout ----------------------------------------------------------------
+model_options = "".join(f'<option value="{m["slug"]}">{m["name"]}</option>' for m in MACHINES)
+page(
+    "checkout/",
+    "Checkout",
+    "Order a mining machine and pay in XBT.",
+    f"""<section class="wrap block page-head narrow">
+  <h1>Checkout</h1>
+  <p class="lede">Tell us where to ship it. You will get your payment details on the next step.</p>
+  <noscript><p class="alert">Ordering needs JavaScript turned on.</p></noscript>
+  <p class="alert" id="co-closed" hidden></p>
+  <form id="co-form" class="form" novalidate>
+    <div class="field">
+      <label for="co-model">Machine</label>
+      <select id="co-model" name="model">{model_options}</select>
+    </div>
+    <div class="field" id="co-qty-field" hidden>
+      <label for="co-qty">Quantity</label>
+      <select id="co-qty" name="qty"><option value="1">1</option></select>
+    </div>
+    <p class="summary" id="co-summary" aria-live="polite">Loading price</p>
+
+    <h2>Ship to</h2>
+    <div class="field"><label for="co-name">Full name</label><input id="co-name" name="name" autocomplete="name" maxlength="100" required></div>
+    <div class="field"><label for="co-line1">Street address</label><input id="co-line1" name="line1" autocomplete="address-line1" maxlength="120" required></div>
+    <div class="field"><label for="co-line2">Apartment, suite, unit (optional)</label><input id="co-line2" name="line2" autocomplete="address-line2" maxlength="120"></div>
+    <div class="field-row">
+      <div class="field"><label for="co-city">City</label><input id="co-city" name="city" autocomplete="address-level2" maxlength="80" required></div>
+      <div class="field"><label for="co-region">State</label><input id="co-region" name="region" autocomplete="address-level1" maxlength="80"></div>
+      <div class="field"><label for="co-postal">ZIP code</label><input id="co-postal" name="postal" autocomplete="postal-code" maxlength="20" required></div>
+    </div>
+    <div class="field"><label for="co-country">Country</label><select id="co-country" name="country" autocomplete="country"></select></div>
+
+    <h2>Contact</h2>
+    <div class="field"><label for="co-email">Email</label><input id="co-email" name="email" type="email" autocomplete="email" maxlength="254" required>
+      <p class="hint">We send your payment details, your receipt and your tracking number here.</p></div>
+    <div class="field"><label for="co-refund">XBT refund address (optional)</label><input id="co-refund" name="refund_address" autocomplete="off" maxlength="100">
+      <p class="hint">Where to return your coins if we ever have to cancel the order.</p></div>
+    <div class="field trap" aria-hidden="true"><label for="co-website">Leave this empty</label><input id="co-website" name="website" tabindex="-1" autocomplete="off"></div>
+
+    <p class="alert" id="co-error" role="alert" hidden></p>
+    <p><button class="button" id="co-submit" type="submit" disabled>Continue to payment</button></p>
+    <p class="fine">Payment is in XBT only. Your price locks when you continue. By ordering you accept the <a href="/terms/">terms</a>, and your details are handled as described on the <a href="/privacy/">privacy page</a>.</p>
+  </form>
+</section>""",
+    scripts=("checkout.js",),
+)
+
+# ---- Order status ------------------------------------------------------------
+page(
+    "order/",
+    "Your order",
+    "Payment details and status for your order.",
+    f"""<section class="wrap block page-head narrow" id="order" data-contact="{CONTACT_EMAIL}">
+  <h1 id="od-title">Your order</h1>
+  <noscript><p class="alert">This page needs JavaScript turned on.</p></noscript>
+  <p class="lede" id="od-lede">Loading your order.</p>
+
+  <div id="od-pay" hidden>
+    <div class="pay-box">
+      <div class="pay-main">
+        <p class="pay-label">Send exactly</p>
+        <p class="pay-amount"><span id="od-amount"></span> XBT <button class="copy" type="button" data-copy="od-amount">Copy</button></p>
+        <p class="pay-label">To this address</p>
+        <p class="pay-address"><span id="od-address"></span> <button class="copy" type="button" data-copy="od-address">Copy</button></p>
+        <p class="pay-timer" id="od-timer"></p>
+      </div>
+      <div class="pay-qr" id="od-qr" role="img" aria-label="QR code of the payment address"></div>
+    </div>
+    <ul class="plain">
+      <li>Send XBT only. That is Bitcoin on the BLAKE2b chain.</li>
+      <li>Send the full amount in one payment.</li>
+      <li>The QR code holds the address only. Enter the amount yourself.</li>
+      <li>A very low network fee can delay your order. Your price stays locked once the payment is seen.</li>
+    </ul>
+  </div>
+
+  <ol class="track" id="od-track" hidden>
+    <li data-step="waiting">Waiting for payment</li>
+    <li data-step="seen">Payment seen</li>
+    <li data-step="paid">Paid</li>
+    <li data-step="shipped">Shipped</li>
+  </ol>
+
+  <dl class="od-facts" id="od-facts" hidden>
+    <div><dt>Item</dt><dd id="od-item"></dd></div>
+    <div><dt>Amount</dt><dd><span id="od-amount2"></span> XBT</dd></div>
+    <div id="od-conf-row"><dt>Confirmations</dt><dd id="od-conf"></dd></div>
+    <div id="od-track-row" hidden><dt>Tracking</dt><dd id="od-tracking"></dd></div>
+  </dl>
+  <p class="fine" id="od-foot" hidden>This page updates by itself. Keep its link private: it is the only way back to this order.</p>
+</section>""",
+    scripts=("vendor/qrcode.js", "order.js"),
+    referrer="no-referrer",
 )
 
 # ---- Policy and contact pages ------------------------------------------------
@@ -465,10 +569,11 @@ page(
   <p class="lede">This website sets no cookies and runs no trackers or analytics.</p>
   <ul class="plain">
     <li>The pages, fonts and images all load from this site.</li>
-    <li>To show live prices, your browser asks xbt.live for the current XBT price. xbt.live sees your IP address when it does.</li>
+    <li>To show live prices and stock, your browser asks this shop's own payment service at pay.hashrate-reserve.shop. No other site is contacted.</li>
+    <li>When you place an order, we keep your name, shipping address and email so we can ship it and email you about it. They are deleted 30 days after your order ships.</li>
+    <li>Your order page link is private. Anyone who has the link can see that order's status, but never your name or address.</li>
     <li>The <a href="/sell/">Sell</a> page shows a Google Form. Google's own privacy policy applies to that form and to anything you enter in it.</li>
     <li>The site is hosted on GitHub Pages. GitHub may log visitor IP addresses, as any web host does.</li>
-    <li>When ordering opens, this page will be updated to say what order details are collected and why.</li>
   </ul>
 </section>""",
 )

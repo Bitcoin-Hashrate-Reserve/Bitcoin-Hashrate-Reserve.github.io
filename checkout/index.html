@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="en" data-prelaunch="1">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src https://pay.hashrate-reserve.shop; img-src 'self' data:; style-src 'self' 'unsafe-inline'; script-src 'self'; base-uri 'self'; form-action 'self'; frame-src 'none'">
+
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Checkout | Bitcoin Hashrate Reserve</title>
+<meta name="description" content="Order a mining machine and pay in XBT.">
+<meta property="og:title" content="Checkout | Bitcoin Hashrate Reserve">
+<meta property="og:description" content="Order a mining machine and pay in XBT.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://hashrate-reserve.shop/checkout/">
+<meta property="og:image" content="https://hashrate-reserve.shop/assets/img/hashrate-reserve-3.jpeg">
+<link rel="canonical" href="https://hashrate-reserve.shop/checkout/">
+<link rel="icon" href="/assets/img/hashrate-reserve-1.jpeg" type="image/jpeg">
+<link rel="preload" href="/assets/fonts/archivo.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/assets/site.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<p class="notice">Opening soon. Every order will be paid in XBT.</p>
+<header class="top">
+  <div class="wrap top-row">
+    <a class="brand" href="/"><img src="/assets/img/hashrate-reserve-2.jpeg" width="473" height="173" alt="Bitcoin Hashrate Reserve"></a>
+    <nav aria-label="Main"><ul class="nav"><li><a href="/shop/">Shop</a></li><li><a href="/sell/">Sell</a></li><li><a href="/start/">Start here</a></li><li><a href="/guides/">Guides</a></li><li><a href="/faq/">Support</a></li></ul></nav>
+  </div>
+</header>
+<main id="main">
+<section class="wrap block page-head narrow">
+  <h1>Checkout</h1>
+  <p class="lede">Tell us where to ship it. You will get your payment details on the next step.</p>
+  <noscript><p class="alert">Ordering needs JavaScript turned on.</p></noscript>
+  <p class="alert" id="co-closed" hidden></p>
+  <form id="co-form" class="form" novalidate>
+    <div class="field">
+      <label for="co-model">Machine</label>
+      <select id="co-model" name="model"><option value="hs-box">Goldshell HS-Box</option><option value="kd-box">Goldshell KD-Box</option></select>
+    </div>
+    <div class="field" id="co-qty-field" hidden>
+      <label for="co-qty">Quantity</label>
+      <select id="co-qty" name="qty"><option value="1">1</option></select>
+    </div>
+    <p class="summary" id="co-summary" aria-live="polite">Loading price</p>
+
+    <h2>Ship to</h2>
+    <div class="field"><label for="co-name">Full name</label><input id="co-name" name="name" autocomplete="name" maxlength="100" required></div>
+    <div class="field"><label for="co-line1">Street address</label><input id="co-line1" name="line1" autocomplete="address-line1" maxlength="120" required></div>
+    <div class="field"><label for="co-line2">Apartment, suite, unit (optional)</label><input id="co-line2" name="line2" autocomplete="address-line2" maxlength="120"></div>
+    <div class="field-row">
+      <div class="field"><label for="co-city">City</label><input id="co-city" name="city" autocomplete="address-level2" maxlength="80" required></div>
+      <div class="field"><label for="co-region">State</label><input id="co-region" name="region" autocomplete="address-level1" maxlength="80"></div>
+      <div class="field"><label for="co-postal">ZIP code</label><input id="co-postal" name="postal" autocomplete="postal-code" maxlength="20" required></div>
+    </div>
+    <div class="field"><label for="co-country">Country</label><select id="co-country" name="country" autocomplete="country"></select></div>
+
+    <h2>Contact</h2>
+    <div class="field"><label for="co-email">Email</label><input id="co-email" name="email" type="email" autocomplete="email" maxlength="254" required>
+      <p class="hint">We send your payment details, your receipt and your tracking number here.</p></div>
+    <div class="field"><label for="co-refund">XBT refund address (optional)</label><input id="co-refund" name="refund_address" autocomplete="off" maxlength="100">
+      <p class="hint">Where to return your coins if we ever have to cancel the order.</p></div>
+    <div class="field trap" aria-hidden="true"><label for="co-website">Leave this empty</label><input id="co-website" name="website" tabindex="-1" autocomplete="off"></div>
+
+    <p class="alert" id="co-error" role="alert" hidden></p>
+    <p><button class="button" id="co-submit" type="submit" disabled>Continue to payment</button></p>
+    <p class="fine">Payment is in XBT only. Your price locks when you continue. By ordering you accept the <a href="/terms/">terms</a>, and your details are handled as described on the <a href="/privacy/">privacy page</a>.</p>
+  </form>
+</section>
+</main>
+<footer class="foot">
+  <div class="wrap foot-row">
+    <div>
+      <p class="foot-name">Bitcoin Hashrate Reserve</p>
+      <p>Mining machines for Bitcoin on BLAKE2b, paid in XBT.</p>
+    </div>
+    <ul>
+      <li><a href="/shipping-returns/">Shipping and returns</a></li>
+      <li><a href="/faq/">FAQ</a></li>
+      <li><a href="/contact/">Contact</a></li>
+    </ul>
+    <ul>
+      <li><a href="/terms/">Terms</a></li>
+      <li><a href="/privacy/">Privacy</a></li>
+    </ul>
+    <ul>
+      <li><a href="https://crossbillwallet.com">Crossbill Wallet</a></li>
+      <li><a href="https://github.com/crossbill-wallet/kdbox-dashboard">Crossbill Mining Dashboard</a></li>
+      <li><a href="https://swapsha.com">SwapSha</a></li>
+    </ul>
+  </div>
+</footer>
+<script src="/assets/shop.js" defer></script>
+<script src="/assets/checkout.js" defer></script>
+</body>
+</html>

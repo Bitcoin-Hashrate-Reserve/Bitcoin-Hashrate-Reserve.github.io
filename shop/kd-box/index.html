@@ -1,7 +1,9 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-prelaunch="1">
 <head>
 <meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src https://pay.hashrate-reserve.shop; img-src 'self' data:; style-src 'self' 'unsafe-inline'; script-src 'self'; base-uri 'self'; form-action 'self'; frame-src 'none'">
+
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Goldshell KD-Box | Bitcoin Hashrate Reserve</title>
 <meta name="description" content="Goldshell KD-Box: 205 W, one 6-pin 12V cable. The lowest power draw on the shelf, in the same small case.">
@@ -30,11 +32,11 @@
   <div class="product">
     <div class="product-tile"><span>KD-Box</span></div>
     <div>
-      <span class="stock soon">Coming soon</span>
+      <span class="stock soon" data-stock="kd-box">Coming soon</span>
       <h1>Goldshell KD-Box</h1>
       <p class="lede">The lowest power draw on the shelf, in the same small case.</p>
-      <div class="product-price"><span class="live-price" data-peg="400" aria-live="polite">Loading price</span><span class="price-note">Live price, follows the market. Data: <a href="https://xbt.live">xbt.live</a></span><noscript><span class="price-note">Turn on JavaScript to see the live price.</span></noscript></div>
-      <p><span class="button disabled" aria-disabled="true">Opening soon</span></p>
+      <div class="product-price"><span class="live-price" data-price="kd-box" aria-live="polite">Loading price</span><span class="price-note">Live price, follows the market. Data: <a href="https://xbt.live">xbt.live</a></span><noscript><span class="price-note">Turn on JavaScript to see the live price and to order.</span></noscript></div>
+      <p><a class="button disabled" data-buy="kd-box" href="/checkout/?model=kd-box" aria-disabled="true">Coming soon</a></p>
       <p class="fine">Used and tested. PSU sold separately.</p>
     </div>
   </div>
@@ -95,6 +97,6 @@
     </ul>
   </div>
 </footer>
-<script src="/assets/price.js" defer></script>
+<script src="/assets/shop.js" defer></script>
 </body>
 </html>

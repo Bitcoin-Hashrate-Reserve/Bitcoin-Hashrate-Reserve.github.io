@@ -1,7 +1,9 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-prelaunch="1">
 <head>
 <meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src https://pay.hashrate-reserve.shop; img-src 'self' data:; style-src 'self' 'unsafe-inline'; script-src 'self'; base-uri 'self'; form-action 'self'; frame-src 'none'">
+
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>FAQ | Bitcoin Hashrate Reserve</title>
 <meta name="description" content="Common questions about buying from Bitcoin Hashrate Reserve.">
@@ -31,6 +33,10 @@
   <p>In XBT only. There are no cards, bank transfers or other coins.</p>
   <h2>Why does the price change?</h2>
   <p>Each machine has a steady value, and the page shows what that is worth in XBT right now. When the XBT market price moves, the XBT amount moves with it. The price data comes from <a href="https://xbt.live">xbt.live</a>.</p>
+  <h2>How long is my price held?</h2>
+  <p>When you place an order, your XBT price is locked for a short time, shown as a countdown on your order page. Once your payment is seen on the network, the clock stops.</p>
+  <h2>My payment is taking a long time. Is that a problem?</h2>
+  <p>No. A payment sent with a very low network fee can take a while to confirm. Your price stays locked from the moment the payment is first seen, and your order page updates by itself.</p>
   <h2>When does the shop open?</h2>
   <p>Soon. Stock will appear on the machine pages when it does.</p>
   <h2>Do machines come with a power supply?</h2>
@@ -65,6 +71,6 @@
     </ul>
   </div>
 </footer>
-<script src="/assets/price.js" defer></script>
+<script src="/assets/shop.js" defer></script>
 </body>
 </html>

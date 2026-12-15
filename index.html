@@ -1,7 +1,9 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-prelaunch="1">
 <head>
 <meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src https://pay.hashrate-reserve.shop; img-src 'self' data:; style-src 'self' 'unsafe-inline'; script-src 'self'; base-uri 'self'; form-action 'self'; frame-src 'none'">
+
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Bitcoin Hashrate Reserve</title>
 <meta name="description" content="Mining machines for Bitcoin on BLAKE2b, priced and paid in XBT.">
@@ -42,7 +44,7 @@
     <ul class="grid"><li class="card">
   <a class="card-tile" href="/shop/hs-box/" tabindex="-1" aria-hidden="true"><span>HS-Box</span></a>
   <div class="card-body">
-    <span class="stock soon">Coming soon</span>
+    <span class="stock soon" data-stock="hs-box">Coming soon</span>
     <h3><a href="/shop/hs-box/">Goldshell HS-Box</a></h3>
     <p class="card-tag">A quiet desktop miner that runs from one power cable.</p>
     <dl class="card-specs">
@@ -51,13 +53,13 @@
       <div><dt>Noise</dt><dd>35 dB</dd></div>
       <div><dt>Condition</dt><dd>Used and tested</dd></div>
     </dl>
-    <div class="card-price"><span class="live-price" data-peg="400" aria-live="polite">Loading price</span><span class="price-note">Live price, follows the market. Data: <a href="https://xbt.live">xbt.live</a></span><noscript><span class="price-note">Turn on JavaScript to see the live price.</span></noscript></div>
+    <div class="card-price"><span class="live-price" data-price="hs-box" aria-live="polite">Loading price</span><span class="price-note">Live price, follows the market. Data: <a href="https://xbt.live">xbt.live</a></span><noscript><span class="price-note">Turn on JavaScript to see the live price and to order.</span></noscript></div>
     <a class="button" href="/shop/hs-box/">View machine</a>
   </div>
 </li><li class="card">
   <a class="card-tile" href="/shop/kd-box/" tabindex="-1" aria-hidden="true"><span>KD-Box</span></a>
   <div class="card-body">
-    <span class="stock soon">Coming soon</span>
+    <span class="stock soon" data-stock="kd-box">Coming soon</span>
     <h3><a href="/shop/kd-box/">Goldshell KD-Box</a></h3>
     <p class="card-tag">The lowest power draw on the shelf, in the same small case.</p>
     <dl class="card-specs">
@@ -66,7 +68,7 @@
       <div><dt>Noise</dt><dd>35 dB</dd></div>
       <div><dt>Condition</dt><dd>Used and tested</dd></div>
     </dl>
-    <div class="card-price"><span class="live-price" data-peg="400" aria-live="polite">Loading price</span><span class="price-note">Live price, follows the market. Data: <a href="https://xbt.live">xbt.live</a></span><noscript><span class="price-note">Turn on JavaScript to see the live price.</span></noscript></div>
+    <div class="card-price"><span class="live-price" data-price="kd-box" aria-live="polite">Loading price</span><span class="price-note">Live price, follows the market. Data: <a href="https://xbt.live">xbt.live</a></span><noscript><span class="price-note">Turn on JavaScript to see the live price and to order.</span></noscript></div>
     <a class="button" href="/shop/kd-box/">View machine</a>
   </div>
 </li></ul>
@@ -124,6 +126,6 @@
     </ul>
   </div>
 </footer>
-<script src="/assets/price.js" defer></script>
+<script src="/assets/shop.js" defer></script>
 </body>
 </html>

@@ -1,7 +1,9 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-prelaunch="1">
 <head>
 <meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src https://pay.hashrate-reserve.shop; img-src 'self' data:; style-src 'self' 'unsafe-inline'; script-src 'self'; base-uri 'self'; form-action 'self'; frame-src 'none'">
+
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Privacy | Bitcoin Hashrate Reserve</title>
 <meta name="description" content="What this website does and does not collect.">
@@ -30,10 +32,11 @@
   <p class="lede">This website sets no cookies and runs no trackers or analytics.</p>
   <ul class="plain">
     <li>The pages, fonts and images all load from this site.</li>
-    <li>To show live prices, your browser asks xbt.live for the current XBT price. xbt.live sees your IP address when it does.</li>
+    <li>To show live prices and stock, your browser asks this shop's own payment service at pay.hashrate-reserve.shop. No other site is contacted.</li>
+    <li>When you place an order, we keep your name, shipping address and email so we can ship it and email you about it. They are deleted 30 days after your order ships.</li>
+    <li>Your order page link is private. Anyone who has the link can see that order's status, but never your name or address.</li>
     <li>The <a href="/sell/">Sell</a> page shows a Google Form. Google's own privacy policy applies to that form and to anything you enter in it.</li>
     <li>The site is hosted on GitHub Pages. GitHub may log visitor IP addresses, as any web host does.</li>
-    <li>When ordering opens, this page will be updated to say what order details are collected and why.</li>
   </ul>
 </section>
 </main>
@@ -59,6 +62,6 @@
     </ul>
   </div>
 </footer>
-<script src="/assets/price.js" defer></script>
+<script src="/assets/shop.js" defer></script>
 </body>
 </html>

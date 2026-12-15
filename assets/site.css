@@ -292,3 +292,50 @@ ol.plain { list-style: decimal; }
   .form-frame { margin-left: -1.25rem; margin-right: -1.25rem; border-left: 0; border-right: 0; border-radius: 0; }
   .form-frame iframe { height: calc(var(--form-h) + 260px); }
 }
+
+/* Checkout form */
+.form { margin-top: 1.5rem; }
+.field { margin-top: 1rem; }
+.field label { display: block; font-weight: 650; margin-bottom: 0.25rem; }
+.field input, .field select {
+  width: 100%;
+  font: inherit;
+  color: var(--text);
+  background: var(--bg);
+  border: 1px solid #8F8B85;
+  border-radius: 6px;
+  padding: 0.6rem 0.7rem;
+}
+.field-row { display: grid; grid-template-columns: 2fr 1fr 1fr; gap: 0 1rem; }
+.hint { font-size: 0.9375rem; color: var(--muted); margin-top: 0.3rem; }
+.trap { position: absolute; left: -9999px; width: 1px; height: 1px; overflow: hidden; }
+.summary { margin-top: 1rem; padding: 0.85rem 1rem; background: var(--surface); border-left: 5px solid var(--gold); font-weight: 600; }
+.alert { margin-top: 1rem; padding: 0.75rem 1rem; background: var(--soft); border-left: 5px solid var(--accent); font-weight: 600; }
+button.button { font: inherit; font-weight: 700; cursor: pointer; }
+button.button:disabled { background: var(--surface); border-color: var(--line); color: var(--muted); cursor: not-allowed; }
+[hidden] { display: none !important; }
+
+/* Order page */
+.pay-box { display: grid; grid-template-columns: minmax(0, 1fr) 11rem; gap: 1.5rem; align-items: center; margin: 1.5rem 0 1rem; padding: 1.25rem; border: 2px solid var(--text); border-radius: 10px; }
+.pay-label { font-size: 0.9375rem; color: var(--muted); margin-top: 0.5rem; }
+.pay-amount { font-size: 1.75rem; font-weight: 850; font-stretch: 112%; line-height: 1.2; }
+.pay-address { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 0.975rem; overflow-wrap: anywhere; }
+.pay-timer { margin-top: 0.9rem; font-weight: 700; color: var(--accent); font-variant-numeric: tabular-nums; }
+.pay-qr svg { display: block; width: 100%; height: auto; }
+.copy { font: inherit; font-size: 0.8125rem; font-weight: 700; color: var(--accent); background: var(--bg); border: 1px solid var(--accent); border-radius: 5px; padding: 0.1rem 0.5rem; cursor: pointer; vertical-align: middle; }
+
+.track { display: grid; grid-template-columns: repeat(4, 1fr); gap: 0.5rem; margin: 1.75rem 0 1rem; padding: 0; list-style: none; }
+.track li { border-top: 5px solid var(--line); padding-top: 0.5rem; font-size: 0.9375rem; color: var(--muted); }
+.track li.done { border-top-color: var(--text); color: var(--text); }
+.track li.now { border-top-color: var(--accent); color: var(--text); font-weight: 750; }
+
+.od-facts div { display: flex; justify-content: space-between; gap: 1rem; padding: 0.55rem 0; border-bottom: 1px solid var(--line); }
+.od-facts dt { color: var(--muted); }
+.od-facts dd { font-weight: 600; text-align: right; overflow-wrap: anywhere; }
+
+@media (max-width: 640px) {
+  .field-row { grid-template-columns: 1fr; }
+  .pay-box { grid-template-columns: 1fr; }
+  .pay-qr { max-width: 12rem; }
+  .track { grid-template-columns: 1fr 1fr; }
+}
