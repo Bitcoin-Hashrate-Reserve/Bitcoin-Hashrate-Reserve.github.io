@@ -515,6 +515,8 @@ page(
     <li data-step="shipped">Shipped</li>
   </ol>
 
+  <p id="od-again" hidden><a class="button" href="/shop/">Start a new order</a></p>
+
   <dl class="od-facts" id="od-facts" hidden>
     <div><dt>Item</dt><dd id="od-item"></dd></div>
     <div><dt>Amount</dt><dd><span id="od-amount2"></span> XBT</dd></div>

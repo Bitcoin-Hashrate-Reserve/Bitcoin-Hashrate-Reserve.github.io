@@ -58,6 +58,7 @@
     $("od-facts").hidden = false;
     $("od-foot").hidden = false;
 
+    $("od-again").hidden = ["expired", "cancelled", "refunded"].indexOf(o.state) < 0;
     $("od-pay").hidden = o.state !== "waiting";
     if (o.state === "waiting") drawQr(o.address);
 
