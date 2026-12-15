@@ -279,3 +279,16 @@ ol.plain { list-style: decimal; }
   .hero-mark { display: none; }
   .nav { gap: 0 1rem; font-size: 0.9375rem; }
 }
+
+/* Live price */
+.live-price { display: block; }
+.price-note { display: block; font-size: 0.8125rem; font-weight: 400; color: var(--muted); margin-top: 0.15rem; }
+.price-note a { color: var(--muted); }
+
+/* Sell form: full width of its column, never wider than Google's 640px layout */
+.form-frame { max-width: 640px; border: 1px solid var(--line); border-radius: 10px; overflow: hidden; }
+.form-frame iframe { display: block; width: 100%; height: var(--form-h); border: 0; }
+@media (max-width: 640px) {
+  .form-frame { margin-left: -1.25rem; margin-right: -1.25rem; border-left: 0; border-right: 0; border-radius: 0; }
+  .form-frame iframe { height: calc(var(--form-h) + 260px); }
+}

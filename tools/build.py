@@ -12,8 +12,9 @@ SITE = "Bitcoin Hashrate Reserve"
 DOMAIN = "hashrate-reserve.shop"
 
 # ---- Settings to fill in before the shop opens -------------------------------
-CONTACT_EMAIL = ""          # for example: support@hashrate-reserve.shop
-SELL_FORM_URL = ""          # link to the Google Form for people selling a machine
+CONTACT_EMAIL = "finchly6819@hashrate-reserve.shop"
+SELL_FORM_URL = "https://docs.google.com/forms/d/e/1FAIpQLSe4_5IUXlLhsTw_6vuwOPwTtZD0_LIXpIt_vXqVzehCOKks4Q/viewform"
+SELL_FORM_HEIGHT = 1812    # height in pixels from the Google Forms embed code
 SHOP_OPEN = False           # True once checkout exists
 
 MACHINES = [
@@ -24,7 +25,7 @@ MACHINES = [
         "tagline": "A quiet desktop miner that runs from one power cable.",
         "watts": 230,
         "min_psu": 290,
-        "price_xbt": "",        # for example: "0.75"
+        "usd_peg": 400,         # never shown; the page shows the XBT amount only
         "in_stock": 0,
         "condition": "Used and tested",
         "psu_included": False,
@@ -36,7 +37,7 @@ MACHINES = [
         "tagline": "The lowest power draw on the shelf, in the same small case.",
         "watts": 205,
         "min_psu": 260,
-        "price_xbt": "",
+        "usd_peg": 400,
         "in_stock": 0,
         "condition": "Used and tested",
         "psu_included": False,
@@ -116,6 +117,7 @@ def page(path, title, description, body, current=""):
     </ul>
   </div>
 </footer>
+<script src="/assets/price.js" defer></script>
 </body>
 </html>
 """
@@ -125,7 +127,12 @@ def page(path, title, description, body, current=""):
 
 
 def price_line(m):
-    return f'{m["price_xbt"]} XBT' if m["price_xbt"] else "Price to be announced"
+    """Live XBT price, filled in by assets/price.js from the xbt.live feed."""
+    return (
+        f'<span class="live-price" data-peg="{m["usd_peg"]}" aria-live="polite">Loading price</span>'
+        '<span class="price-note">Live price, follows the market. Data: <a href="https://xbt.live">xbt.live</a></span>'
+        '<noscript><span class="price-note">Turn on JavaScript to see the live price.</span></noscript>'
+    )
 
 
 def stock_line(m):
@@ -153,7 +160,7 @@ def card(m):
       <div><dt>Noise</dt><dd>35 dB</dd></div>
       <div><dt>Condition</dt><dd>{m['condition']}</dd></div>
     </dl>
-    <p class="card-price">{price_line(m)}</p>
+    <div class="card-price">{price_line(m)}</div>
     <a class="button" href="/shop/{m['slug']}/">View machine</a>
   </div>
 </li>"""
@@ -254,7 +261,7 @@ for m in MACHINES:
       {stock_line(m)}
       <h1>{m['name']}</h1>
       <p class="lede">{m['tagline']}</p>
-      <p class="product-price">{price_line(m)}</p>
+      <div class="product-price">{price_line(m)}</div>
       <p>{buy}</p>
       <p class="fine">{m['condition']}. {psu_line(m)}.</p>
     </div>
@@ -297,8 +304,12 @@ for m in MACHINES:
     )
 
 # ---- Sell --------------------------------------------------------------------
-sell_action = (
-    f'<p><a class="button" href="{SELL_FORM_URL}">Open the selling form</a></p>'
+sell_form = (
+    f"""<h2 id="form">Tell us about your machine</h2>
+  <div class="form-frame">
+    <iframe src="{SELL_FORM_URL}?embedded=true" title="Sell your machine form" loading="lazy" style="--form-h: {SELL_FORM_HEIGHT}px">Loading the form</iframe>
+  </div>
+  <p class="fine">Form not showing? <a href="{SELL_FORM_URL}">Open it in a new tab</a>, or email {contact_html()}.</p>"""
     if SELL_FORM_URL
     else f"<p>The selling form is being set up. Until then, send the details below to {contact_html()}.</p>"
 )
@@ -309,8 +320,8 @@ page(
     f"""<section class="wrap block page-head narrow">
   <h1>Sell your machine</h1>
   <p class="lede">We buy Goldshell KD-Box and HS-Box miners and pay in XBT.</p>
-  {sell_action}
-  <h2>What to tell us</h2>
+  <p><a class="button" href="#form">Go to the form</a></p>
+  <h2>What to have ready</h2>
   <ul class="plain">
     <li>The model: KD-Box or HS-Box.</li>
     <li>Whether it powers on and hashes today.</li>
@@ -326,6 +337,7 @@ page(
     <li>We reply with an offer in XBT, or a reason if we pass.</li>
     <li>If you accept, we agree shipping and payment terms in writing before anything moves.</li>
   </ol>
+  {sell_form}
 </section>""",
     current="/sell/",
 )
@@ -395,8 +407,10 @@ page(
   <h1>Questions and answers</h1>
   <h2>How do I pay?</h2>
   <p>In XBT only. There are no cards, bank transfers or other coins.</p>
+  <h2>Why does the price change?</h2>
+  <p>Each machine has a steady value, and the page shows what that is worth in XBT right now. When the XBT market price moves, the XBT amount moves with it. The price data comes from <a href="https://xbt.live">xbt.live</a>.</p>
   <h2>When does the shop open?</h2>
-  <p>Soon. Prices and stock will appear on the machine pages when it does.</p>
+  <p>Soon. Stock will appear on the machine pages when it does.</p>
   <h2>Do machines come with a power supply?</h2>
   <p>Each listing says "PSU included" or "PSU sold separately". If it is sold separately, the machine page lists the supplies that fit.</p>
   <h2>What do these machines mine?</h2>
@@ -450,7 +464,9 @@ page(
   <h1>Privacy</h1>
   <p class="lede">This website sets no cookies and runs no trackers or analytics.</p>
   <ul class="plain">
-    <li>The pages, fonts and images all load from this site. Nothing is fetched from third parties.</li>
+    <li>The pages, fonts and images all load from this site.</li>
+    <li>To show live prices, your browser asks xbt.live for the current XBT price. xbt.live sees your IP address when it does.</li>
+    <li>The <a href="/sell/">Sell</a> page shows a Google Form. Google's own privacy policy applies to that form and to anything you enter in it.</li>
     <li>The site is hosted on GitHub Pages. GitHub may log visitor IP addresses, as any web host does.</li>
     <li>When ordering opens, this page will be updated to say what order details are collected and why.</li>
   </ul>
