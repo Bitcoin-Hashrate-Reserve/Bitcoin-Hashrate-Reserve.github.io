@@ -91,7 +91,7 @@
     body.appendChild(h);
     var dl = el("dl", "card-specs");
     if (u.hashrate) fact(dl, "Hashrate", u.hashrate);
-    fact(dl, "Manually cleaned", u.cleaned ? "Yes" : "No");
+    if (u.noise) fact(dl, "Noise level", u.noise);
     body.appendChild(dl);
     var foot = el("div", "unit-foot");
     foot.appendChild(el("p", "unit-price", u.price_xbt ? u.price_xbt + " XBT" : "Price unavailable"));
