@@ -2,7 +2,7 @@
 <html lang="en" data-prelaunch="1">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src https://pay.hashrate-reserve.shop; img-src 'self' data:; style-src 'self' 'unsafe-inline'; script-src 'self'; base-uri 'self'; form-action 'self'; frame-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src https://pay.hashrate-reserve.shop; img-src 'self' data: https://pay.hashrate-reserve.shop; style-src 'self' 'unsafe-inline'; script-src 'self'; base-uri 'self'; form-action 'self'; frame-src 'none'">
 
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Shop | Bitcoin Hashrate Reserve</title>
@@ -29,39 +29,24 @@
 <main id="main">
 <section class="wrap block page-head">
   <h1>Shop</h1>
-  <p class="lede">Showing all 2 machines.</p>
+  <p class="lede">Every machine is listed as its own unit, with its own photos, test results and price.</p>
+  <p>Model details and power supply options: <a href="/shop/kd-box/">KD-Box</a> and <a href="/shop/hs-box/">HS-Box</a>.</p>
 </section>
-<section class="band"><div class="wrap"><ul class="grid"><li class="card">
-  <a class="card-tile" href="/shop/hs-box/" tabindex="-1" aria-hidden="true"><span>HS-Box</span></a>
-  <div class="card-body">
-    <span class="stock soon" data-stock="hs-box">Coming soon</span>
-    <h3><a href="/shop/hs-box/">Goldshell HS-Box</a></h3>
-    <p class="card-tag">A quiet desktop miner that runs from one power cable.</p>
-    <dl class="card-specs">
-      <div><dt>Power</dt><dd>230 W, one 6-pin 12V cable</dd></div>
-      <div><dt>Supply</dt><dd>PSU sold separately</dd></div>
-      <div><dt>Noise</dt><dd>35 dB</dd></div>
-      <div><dt>Condition</dt><dd>Used and tested</dd></div>
-    </dl>
-    <div class="card-price"><span class="live-price" data-price="hs-box" aria-live="polite">Loading price</span><span class="price-note">Live price, follows the market. Data: <a href="https://xbt.live">xbt.live</a></span><noscript><span class="price-note">Turn on JavaScript to see the live price and to order.</span></noscript></div>
-    <a class="button" href="/shop/hs-box/">View machine</a>
-  </div>
-</li><li class="card">
-  <a class="card-tile" href="/shop/kd-box/" tabindex="-1" aria-hidden="true"><span>KD-Box</span></a>
-  <div class="card-body">
-    <span class="stock soon" data-stock="kd-box">Coming soon</span>
-    <h3><a href="/shop/kd-box/">Goldshell KD-Box</a></h3>
-    <p class="card-tag">The lowest power draw on the shelf, in the same small case.</p>
-    <dl class="card-specs">
-      <div><dt>Power</dt><dd>205 W, one 6-pin 12V cable</dd></div>
-      <div><dt>Supply</dt><dd>PSU sold separately</dd></div>
-      <div><dt>Noise</dt><dd>~50-55 dB</dd></div>
-      <div><dt>Condition</dt><dd>Used and tested</dd></div>
-    </dl>
-    <div class="card-price"><span class="live-price" data-price="kd-box" aria-live="polite">Loading price</span><span class="price-note">Live price, follows the market. Data: <a href="https://xbt.live">xbt.live</a></span><noscript><span class="price-note">Turn on JavaScript to see the live price and to order.</span></noscript></div>
-    <a class="button" href="/shop/kd-box/">View machine</a>
-  </div>
-</li></ul></div></section>
+<section class="band"><div class="wrap">
+    <div class="unit-row" id="kd-box">
+      <div class="row-head"><h2>KD Box Machines</h2></div>
+      <ul class="grid units" data-units="kd-box" hidden></ul>
+      <p class="units-note" data-units-note="kd-box" aria-live="polite">Coming soon</p>
+      <noscript><p class="units-note">Turn on JavaScript to see the units for sale and to order.</p></noscript>
+    </div>
+    <div class="unit-row" id="hs-box">
+      <div class="row-head"><h2>HS Box Machines</h2></div>
+      <ul class="grid units" data-units="hs-box" hidden></ul>
+      <p class="units-note" data-units-note="hs-box" aria-live="polite">Coming soon</p>
+      <noscript><p class="units-note">Turn on JavaScript to see the units for sale and to order.</p></noscript>
+    </div>
+    <p class="fine units-foot">Prices are live and follow the market. Data: <a href="https://xbt.live">xbt.live</a>. Shipping is included. Power supplies are sold separately.</p>
+</div></section>
 </main>
 <footer class="foot">
   <div class="wrap foot-row">

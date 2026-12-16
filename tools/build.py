@@ -77,7 +77,7 @@ def page(path, title, description, body, current="", scripts=(), frames="", refe
     )
     # Only this site's own files may run, and pages may only talk to the shop's payment service.
     csp = (
-        f"default-src 'self'; connect-src {PAY_URL}; img-src 'self' data:; "
+        f"default-src 'self'; connect-src {PAY_URL}; img-src 'self' data: {PAY_URL}; "
         "style-src 'self' 'unsafe-inline'; script-src 'self'; base-uri 'self'; form-action 'self'; "
         + (f"frame-src {frames}" if frames else "frame-src 'none'")
     )
@@ -144,46 +144,32 @@ def page(path, title, description, body, current="", scripts=(), frames="", refe
     out.write_text(html, encoding="utf-8")
 
 
-def price_line(m):
-    """Live XBT price. Filled in by assets/shop.js from the shop's payment service."""
-    return (
-        f'<span class="live-price" data-price="{m["slug"]}" aria-live="polite">Loading price</span>'
-        '<span class="price-note">Live price, follows the market. Data: <a href="https://xbt.live">xbt.live</a></span>'
-        '<noscript><span class="price-note">Turn on JavaScript to see the live price and to order.</span></noscript>'
-    )
-
-
-def stock_line(m):
-    """Stock badge. assets/shop.js changes it to In stock, Sold out or Ordering is paused."""
-    word = "Coming soon" if PRELAUNCH else "Checking stock"
-    return f'<span class="stock soon" data-stock="{m["slug"]}">{word}</span>'
-
-
 def psu_line(m):
     return "PSU included" if m["psu_included"] else "PSU sold separately"
 
 
-def card(m):
-    return f"""<li class="card">
-  <a class="card-tile" href="/shop/{m['slug']}/" tabindex="-1" aria-hidden="true"><span>{m['short']}</span></a>
-  <div class="card-body">
-    {stock_line(m)}
-    <h3><a href="/shop/{m['slug']}/">{m['name']}</a></h3>
-    <p class="card-tag">{m['tagline']}</p>
-    <dl class="card-specs">
-      <div><dt>Power</dt><dd>{m['watts']} W, one 6-pin 12V cable</dd></div>
-      <div><dt>Supply</dt><dd>{psu_line(m)}</dd></div>
-      <div><dt>Noise</dt><dd>{m['noise']}</dd></div>
-      <div><dt>Condition</dt><dd>{m['condition']}</dd></div>
-    </dl>
-    <div class="card-price">{price_line(m)}</div>
-    <a class="button" href="/shop/{m['slug']}/">View machine</a>
-  </div>
-</li>"""
+def machine(slug):
+    return next(m for m in MACHINES if m["slug"] == slug)
 
 
-def grid():
-    return '<ul class="grid">' + "".join(card(m) for m in MACHINES) + "</ul>"
+def unit_row(slug, limit=0, heading=None, level="h2"):
+    """A heading and a row of unit cards for one model. assets/shop.js fills the cards in from the shop's payment service."""
+    m = machine(slug)
+    title = heading or f"{m['short'].replace('-', ' ')} Machines"
+    lim = f' data-limit="{limit}"' if limit else ""
+    more = (
+        f'<a class="text-link" href="/shop/#{slug}" data-units-more="{slug}" hidden>See all {m["short"]} units</a>'
+        if limit else ""
+    )
+    return f"""<div class="unit-row" id="{slug}">
+      <div class="row-head"><{level}>{title}</{level}>{more}</div>
+      <ul class="grid units" data-units="{slug}"{lim} hidden></ul>
+      <p class="units-note" data-units-note="{slug}" aria-live="polite">{"Coming soon" if PRELAUNCH else "Loading units"}</p>
+      <noscript><p class="units-note">Turn on JavaScript to see the units for sale and to order.</p></noscript>
+    </div>"""
+
+
+UNIT_ROWS_NOTE = '<p class="fine units-foot">Prices are live and follow the market. Data: <a href="https://xbt.live">xbt.live</a>. Shipping is included. Power supplies are sold separately.</p>'
 
 
 def contact_html():
@@ -225,17 +211,18 @@ page(
   </div>
 </section>
 
-<section class="band" id="machines" aria-labelledby="machines-title">
+<section class="band" id="machines" aria-label="Machines for sale">
   <div class="wrap">
-    <h2 id="machines-title">Machines</h2>
-    {grid()}
+    {unit_row("kd-box", limit=3)}
+    {unit_row("hs-box", limit=3)}
+    {UNIT_ROWS_NOTE}
   </div>
 </section>
 
 <section class="wrap block" aria-labelledby="steps-title">
   <h2 id="steps-title">From box to mining in three steps</h2>
   <ol class="steps">
-    <li><h3>Pick a machine and a power supply</h3><p>Every machine page lists exactly which power supplies fit it.</p></li>
+    <li><h3>Pick a machine and a power supply</h3><p>Each model page lists exactly which power supplies fit it.</p></li>
     <li><h3>Plug in power and Ethernet</h3><p>One power cable and one network cable. No tools.</p></li>
     <li><h3>Point it at a pool and your wallet</h3><p>Enter a pool address and your own XBT address, then let it run.</p></li>
   </ol>
@@ -261,18 +248,19 @@ page(
     "All mining machines for sale at Bitcoin Hashrate Reserve.",
     f"""<section class="wrap block page-head">
   <h1>Shop</h1>
-  <p class="lede">Showing all {len(MACHINES)} machines.</p>
+  <p class="lede">Every machine is listed as its own unit, with its own photos, test results and price.</p>
+  <p>Model details and power supply options: <a href="/shop/kd-box/">KD-Box</a> and <a href="/shop/hs-box/">HS-Box</a>.</p>
 </section>
-<section class="band"><div class="wrap">{grid()}</div></section>""",
+<section class="band"><div class="wrap">
+    {unit_row("kd-box")}
+    {unit_row("hs-box")}
+    {UNIT_ROWS_NOTE}
+</div></section>""",
     current="/shop/",
 )
 
 # ---- Machine pages -----------------------------------------------------------
 for m in MACHINES:
-    buy = (
-        f'<a class="button disabled" data-buy="{m["slug"]}" href="/checkout/?model={m["slug"]}" '
-        f'aria-disabled="true">{"Coming soon" if PRELAUNCH else "Checking stock"}</a>'
-    )
     page(
         f"shop/{m['slug']}/",
         m["name"],
@@ -282,11 +270,10 @@ for m in MACHINES:
   <div class="product">
     <div class="product-tile"><span>{m['short']}</span></div>
     <div>
-      {stock_line(m)}
       <h1>{m['name']}</h1>
       <p class="lede">{m['tagline']}</p>
-      <div class="product-price">{price_line(m)}</div>
-      <p>{buy}</p>
+      <p>Each {m['short']} is sold as its own unit, with its own photos, test results and price.</p>
+      <p><a class="button" href="#{m['slug']}">See units for sale</a></p>
       <p class="fine">{m['condition']}. {psu_line(m)}.</p>
     </div>
   </div>
@@ -318,6 +305,11 @@ for m in MACHINES:
   </div>
 </section>
 
+<section class="band"><div class="wrap">
+    {unit_row(m['slug'], heading=m['short'] + " units for sale")}
+    {UNIT_ROWS_NOTE}
+</div></section>
+
 <section class="wrap block">
   <div class="callout">
     <div><h2>First machine?</h2><p>See what else you need before you order.</p></div>
@@ -326,6 +318,43 @@ for m in MACHINES:
 </section>""",
         current="/shop/",
     )
+
+# ---- One unit ----------------------------------------------------------------
+page(
+    "shop/unit/",
+    "Unit",
+    "Photos, test results and live XBT price for one machine.",
+    """<section class="wrap block">
+  <p class="crumbs"><a href="/shop/">Shop</a> / <span id="u-crumb">Unit</span></p>
+  <p id="u-loading">Loading unit</p>
+  <noscript><p class="alert">Unit pages need JavaScript turned on.</p></noscript>
+  <div id="u-missing" hidden>
+    <h1>Unit not available</h1>
+    <p class="lede" id="u-missing-text"></p>
+    <p><a class="button" href="/shop/">See units for sale</a></p>
+  </div>
+  <div class="product unit" id="u-root" hidden>
+    <div class="gallery">
+      <div class="gallery-main" id="u-main"></div>
+      <ul class="gallery-thumbs" id="u-thumbs" aria-label="Photos of this unit"></ul>
+    </div>
+    <div>
+      <span class="stock" id="u-badge"></span>
+      <h1 id="u-title"></h1>
+      <div class="product-price"><span class="live-price" id="u-price" aria-live="polite"></span>
+        <span class="price-note">Live price, follows the market. Data: <a href="https://xbt.live">xbt.live</a></span></div>
+      <p><a class="button disabled" id="u-buy" data-buy href="/shop/" aria-disabled="true">Loading</a></p>
+      <p class="fine" id="u-reserved" hidden>Another buyer is paying for this unit right now. If their order is not paid in time, it becomes available again.</p>
+      <p class="fine">Used and tested. Shipping is included in the price. The power supply is sold separately. All sales are final, see <a href="/shipping-returns/">shipping and returns</a>.</p>
+      <h2>This unit</h2>
+      <table class="specs" id="u-facts"></table>
+      <p><a class="text-link" id="u-model-link" href="/shop/">Model specifications and power supply options</a></p>
+    </div>
+  </div>
+</section>""",
+    current="/shop/",
+    scripts=("unit.js",),
+)
 
 # ---- Sell --------------------------------------------------------------------
 sell_form = (
@@ -451,26 +480,20 @@ page(
 )
 
 # ---- Checkout ----------------------------------------------------------------
-model_options = "".join(f'<option value="{m["slug"]}">{m["name"]}</option>' for m in MACHINES)
 page(
     "checkout/",
     "Checkout",
     "Order a mining machine and pay in XBT.",
-    f"""<section class="wrap block page-head narrow">
+    """<section class="wrap block page-head narrow">
   <h1>Checkout</h1>
   <p class="lede">Tell us where to ship it. You will get your payment details on the next step.</p>
   <noscript><p class="alert">Ordering needs JavaScript turned on.</p></noscript>
   <p class="alert" id="co-closed" hidden></p>
   <form id="co-form" class="form" novalidate>
-    <div class="field">
-      <label for="co-model">Machine</label>
-      <select id="co-model" name="model">{model_options}</select>
+    <div class="summary" aria-live="polite">
+      <p class="summary-item" id="co-item">Loading your unit</p>
+      <p id="co-summary"></p>
     </div>
-    <div class="field" id="co-qty-field" hidden>
-      <label for="co-qty">Quantity</label>
-      <select id="co-qty" name="qty"><option value="1">1</option></select>
-    </div>
-    <p class="summary" id="co-summary" aria-live="polite">Loading price</p>
 
     <h2>Ship to</h2>
     <div class="field"><label for="co-name">Full name</label><input id="co-name" name="name" autocomplete="name" maxlength="100" required></div>

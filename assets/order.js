@@ -51,7 +51,7 @@
     var steps = ["waiting", "seen", "paid", "shipped"];
     var at = steps.indexOf(o.state);
 
-    $("od-item").textContent = o.qty + " x " + o.model_name;
+    $("od-item").textContent = o.unit ? o.model_name + ", unit " + o.unit : o.qty + " x " + o.model_name;
     $("od-amount").textContent = o.amount_xbt;
     $("od-amount2").textContent = o.amount_xbt;
     $("od-address").textContent = o.address;
