@@ -13,6 +13,7 @@ DOMAIN = "hashrate-reserve.shop"
 
 # ---- Settings to fill in before the shop opens -------------------------------
 CONTACT_EMAIL = "finchly6819@hashrate-reserve.shop"
+SELL_ENABLED = False        # True brings back the Sell page, its menu link and every mention of it
 SELL_FORM_URL = "https://docs.google.com/forms/d/e/1FAIpQLSe4_5IUXlLhsTw_6vuwOPwTtZD0_LIXpIt_vXqVzehCOKks4Q/viewform"
 SELL_FORM_HEIGHT = 1812    # height in pixels from the Google Forms embed code
 PRELAUNCH = True            # True shows "Opening soon" and "Coming soon". Set False on opening day.
@@ -44,7 +45,7 @@ MACHINES = [
 
 NAV = [
     ("/shop/", "Shop"),
-    ("/sell/", "Sell"),
+    *([("/sell/", "Sell")] if SELL_ENABLED else []),
     ("/start/", "Start here"),
     ("/guides/", "Guides"),
     ("/faq/", "Support"),
@@ -52,6 +53,13 @@ NAV = [
 
 
 def page(path, title, description, body, current="", scripts=(), frames="", referrer=""):
+    if path == "sell/" and not SELL_ENABLED:
+        # The Sell page is switched off: make sure no old copy stays published.
+        old = ROOT / "sell" / "index.html"
+        if old.exists():
+            old.unlink()
+            old.parent.rmdir()
+        return
     cur = ' aria-current="page"'
     nav = "".join(
         f'<li><a href="{href}"{cur if href == current else ""}>{label}</a></li>'
@@ -180,6 +188,23 @@ def contact_html():
     return "a contact address that will be posted here before the shop opens"
 
 
+SELL_CALLOUT = """<section class="wrap block" aria-labelledby="sell-title">
+  <div class="callout">
+    <div>
+      <h2 id="sell-title">Have a machine to sell?</h2>
+      <p>We buy KD-Box and HS-Box miners and pay in XBT.</p>
+    </div>
+    <a class="button quiet" href="/sell/">Sell your machine</a>
+  </div>
+</section>""" if SELL_ENABLED else ""
+SELL_FAQ = """  <h2>Can I sell you my machine?</h2>
+  <p>Yes. See <a href="/sell/">Sell your machine</a>.</p>
+""" if SELL_ENABLED else ""
+SELL_CONTACT = """  <p>Selling a machine? The details we need are on the <a href="/sell/">Sell</a> page.</p>
+""" if SELL_ENABLED else ""
+SELL_PRIVACY = """    <li>The <a href="/sell/">Sell</a> page shows a Google Form. Google's own privacy policy applies to that form and to anything you enter in it.</li>
+""" if SELL_ENABLED else ""
+
 # ---- Home --------------------------------------------------------------------
 page(
     "",
@@ -213,15 +238,7 @@ page(
   <p><a class="text-link" href="/start/">Read the full getting started guide</a></p>
 </section>
 
-<section class="wrap block" aria-labelledby="sell-title">
-  <div class="callout">
-    <div>
-      <h2 id="sell-title">Have a machine to sell?</h2>
-      <p>We buy KD-Box and HS-Box miners and pay in XBT.</p>
-    </div>
-    <a class="button quiet" href="/sell/">Sell your machine</a>
-  </div>
-</section>
+{SELL_CALLOUT}
 
 <section class="wrap block" aria-labelledby="projects-title">
   <h2 id="projects-title">From the same workbench</h2>
@@ -423,9 +440,7 @@ page(
   <p>Each listing says "PSU included" or "PSU sold separately". If it is sold separately, the machine page lists the supplies that fit.</p>
   <h2>What do these machines mine?</h2>
   <p>Bitcoin on BLAKE2b. That is the only chain this shop serves.</p>
-  <h2>Can I sell you my machine?</h2>
-  <p>Yes. See <a href="/sell/">Sell your machine</a>.</p>
-  <h2>How do I reach you?</h2>
+{SELL_FAQ}  <h2>How do I reach you?</h2>
   <p>Through {contact_html()}.</p>
 </section>""",
     current="/faq/",
@@ -548,8 +563,7 @@ page(
     f"""<section class="wrap block page-head narrow">
   <h1>Contact</h1>
   <p class="lede">You can reach the shop through {contact_html()}.</p>
-  <p>Selling a machine? The details we need are on the <a href="/sell/">Sell</a> page.</p>
-</section>""",
+{SELL_CONTACT}</section>""",
 )
 
 page(
@@ -574,8 +588,7 @@ page(
     <li>To show live prices and stock, your browser asks this shop's own payment service at pay.hashrate-reserve.shop. No other site is contacted.</li>
     <li>When you place an order, we keep your name, shipping address and email so we can ship it and email you about it. They are deleted 30 days after your order ships.</li>
     <li>Your order page link is private. Anyone who has the link can see that order's status, but never your name or address.</li>
-    <li>The <a href="/sell/">Sell</a> page shows a Google Form. Google's own privacy policy applies to that form and to anything you enter in it.</li>
-    <li>The site is hosted on GitHub Pages. GitHub may log visitor IP addresses, as any web host does.</li>
+""" + SELL_PRIVACY + """    <li>The site is hosted on GitHub Pages. GitHub may log visitor IP addresses, as any web host does.</li>
   </ul>
 </section>""",
 )
