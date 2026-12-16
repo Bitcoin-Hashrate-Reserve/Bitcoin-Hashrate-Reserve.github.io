@@ -25,6 +25,8 @@ MACHINES = [
         "name": "Goldshell HS-Box",
         "short": "HS-Box",
         "tagline": "A quiet desktop miner that runs from one power cable.",
+        "noise": "35 dB",
+        "noise_is_stock": True,
         "watts": 230,
         "min_psu": 290,
         "condition": "Used and tested",
@@ -35,6 +37,8 @@ MACHINES = [
         "name": "Goldshell KD-Box",
         "short": "KD-Box",
         "tagline": "The lowest power draw on the shelf, in the same small case.",
+        "noise": "~50-55 dB",
+        "noise_is_stock": False,
         "watts": 205,
         "min_psu": 260,
         "condition": "Used and tested",
@@ -169,7 +173,7 @@ def card(m):
     <dl class="card-specs">
       <div><dt>Power</dt><dd>{m['watts']} W, one 6-pin 12V cable</dd></div>
       <div><dt>Supply</dt><dd>{psu_line(m)}</dd></div>
-      <div><dt>Noise</dt><dd>35 dB</dd></div>
+      <div><dt>Noise</dt><dd>{m['noise']}</dd></div>
       <div><dt>Condition</dt><dd>{m['condition']}</dd></div>
     </dl>
     <div class="card-price">{price_line(m)}</div>
@@ -214,8 +218,8 @@ page(
   <div class="wrap hero-row">
     <div>
       <h1>Mining machines for Bitcoin on BLAKE2b</h1>
-      <p class="lede">Small, quiet machines for your first shelf of hashrate. Priced and paid in XBT.</p>
-      <p class="hero-actions"><a class="button" href="#machines">Shop machines</a> <a class="text-link" href="/start/">New to mining? Start here</a></p>
+      <p class="lede">Small footprint machines for your first shelf of hashrate. Priced and paid in XBT.</p>
+      <p class="hero-actions"><a class="button" href="/shop/">Shop machines</a> <a class="text-link" href="/start/">New to mining? Start here</a></p>
     </div>
     <img class="hero-mark" src="/assets/img/hashrate-reserve-1.jpeg" width="390" height="390" alt="">
   </div>
@@ -294,21 +298,21 @@ for m in MACHINES:
     <table class="specs">
       <tr><th scope="row">Power at the wall</th><td>{m['watts']} W, give or take 5%</td></tr>
       <tr><th scope="row">Power input</th><td>One 6-pin (2x3) cable, 12V</td></tr>
-      <tr><th scope="row">Noise</th><td>35 dB</td></tr>
+      <tr><th scope="row">Noise</th><td>{m['noise']}</td></tr>
       <tr><th scope="row">Size</th><td>175 x 150 x 84 mm</td></tr>
       <tr><th scope="row">Weight</th><td>2 kg</td></tr>
       <tr><th scope="row">Network</th><td>Ethernet</td></tr>
       <tr><th scope="row">Condition</th><td>{m['condition']}</td></tr>
     </table>
-    <p class="fine">Power, noise, size and weight are the manufacturer's stock figures.</p>
+    <p class="fine">{"Power, noise, size and weight" if m['noise_is_stock'] else "Power, size and weight"} are the manufacturer's stock figures.</p>
   </div>
   <div>
     <h2>Power supply options</h2>
     <p>This machine needs a 12V supply with one 6-pin (2x3) plug. Goldshell's rule: 80% of the supply's rated watts must cover the machine, so one {m['short']} needs {m['min_psu']} W or more.</p>
     <ul class="psu">
       <li><h3>For one machine</h3><p>A 12V supply rated 300 W or more with a 6-pin plug.</p></li>
-      <li><h3>For up to four machines</h3><p><a href="https://goldshell.com/?p=7534">Goldshell 1200W PSU</a>, made for the Box series.</p></li>
-      <li><h3>For up to five machines</h3><p>Goldshell 1500W PSU. It has 1,200 W usable by the same rule, as long as your unit has five cables.</p></li>
+      <li><h3>For up to four machines</h3><p><a href="https://apextomining.com/product/goldshell-1200w-psu-power-supply/">Goldshell 1200W PSU</a>, made for the Box series. This listing states an input of 176 to 264 V, so check it suits your outlet before you buy.</p></li>
+      <li><h3>For up to five machines</h3><p><a href="https://www.goldshell.com/product/goldshell-1500w-psu/">Goldshell 1500W PSU</a>. It has 1,200 W usable by the same rule, as long as your unit has five cables.</p></li>
     </ul>
     <p class="warn">Goldshell warns that ATX computer power supplies can shorten the life of the machine. Supplies rated 240 W are too small.</p>
   </div>
@@ -386,7 +390,7 @@ page(
   <ul class="plain">
     <li>Somewhere with moving air. All the power a machine draws comes back out as heat.</li>
     <li>Off the carpet and away from curtains, with the fan side clear.</li>
-    <li>These machines are rated at 35 dB, about as loud as a quiet room fan.</li>
+    <li>Noise differs by machine. The HS-Box is rated at 35 dB, about as loud as a quiet room fan. The KD-Box runs at roughly 50 to 55 dB, closer to a running dishwasher.</li>
   </ul>
 
   <h2>What to expect</h2>
