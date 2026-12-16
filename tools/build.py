@@ -71,9 +71,9 @@ def page(path, title, description, body, current="", scripts=(), frames="", refe
     )
     full_title = SITE if path == "" else f"{title} | {SITE}"
     notice = (
-        "Opening soon. Every order will be paid in XBT."
+        "Opening soon."
         if PRELAUNCH
-        else "Every order is paid in XBT."
+        else ""
     )
     # Only this site's own files may run, and pages may only talk to the shop's payment service.
     csp = (
@@ -104,7 +104,7 @@ def page(path, title, description, body, current="", scripts=(), frames="", refe
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
-<p class="notice">{notice}</p>
+{f'<p class="notice">{notice}</p>' if notice else ""}
 <header class="top">
   <div class="wrap top-row">
     <a class="brand" href="/"><img src="/assets/img/hashrate-reserve-2.jpeg" width="473" height="173" alt="{SITE}"></a>
@@ -118,7 +118,7 @@ def page(path, title, description, body, current="", scripts=(), frames="", refe
   <div class="wrap foot-row">
     <div>
       <p class="foot-name">{SITE}</p>
-      <p>Mining machines for Bitcoin on BLAKE2b, paid in XBT.</p>
+      <p>Mining machines for Bitcoin on BLAKE2b.</p>
     </div>
     <ul>
       <li><a href="/shipping-returns/">Shipping and returns</a></li>
@@ -199,7 +199,7 @@ SELL_PRIVACY = """    <li>The <a href="/sell/">Sell</a> page shows a Google Form
 page(
     "",
     SITE,
-    "Mining machines for Bitcoin on BLAKE2b, priced and paid in XBT.",
+    "Used, tested mining machines for Bitcoin on BLAKE2b.",
     f"""<section class="hero">
   <div class="wrap hero-row">
     <div>
@@ -302,6 +302,7 @@ for m in MACHINES:
       <li><h3>For up to five machines</h3><p><a href="https://www.goldshell.com/product/goldshell-1500w-psu/">Goldshell 1500W PSU</a>. It has 1,200 W usable by the same rule, as long as your unit has five cables.</p></li>
     </ul>
     <p class="warn">Goldshell warns that ATX computer power supplies can shorten the life of the machine. Supplies rated 240 W are too small.</p>
+    <p><a class="text-link" href="/guides/power/">How to power your miners safely at home</a></p>
   </div>
 </section>
 
@@ -445,9 +446,54 @@ page(
   <ul class="plain">
     <li><strong>Setting up a KD-Box.</strong> Being written.</li>
     <li><strong>Setting up an HS-Box.</strong> Being written.</li>
-    <li><strong>Choosing a power supply.</strong> See the power section on each <a href="/shop/">machine page</a>.</li>
+    <li><a href="/guides/power/"><strong>Powering your miners safely.</strong></a> Circuits, the 80% rule, power strips and extension cords.</li>
+    <li><strong>Choosing a power supply.</strong> See the power section on the <a href="/shop/kd-box/">KD-Box</a> and <a href="/shop/hs-box/">HS-Box</a> pages.</li>
   </ul>
   <p>New to all of this? <a href="/start/">Start here</a>.</p>
+</section>""",
+    current="/guides/",
+)
+
+page(
+    "guides/power/",
+    "Powering your miners safely",
+    "How to plug in box miners safely at home: circuits, the 80% rule, power strips, extension cords and 120 V or 240 V supplies.",
+    """<section class="wrap block page-head narrow">
+  <p class="crumbs"><a href="/guides/">Guides</a> / Powering your miners safely</p>
+  <h1>Powering your miners safely</h1>
+  <p class="lede">A miner runs at full power all day, every day. Wiring that is fine for a lamp or a phone charger can overheat under that kind of load, so a few rules matter more than usual.</p>
+
+  <h2>Miners count as a continuous load</h2>
+  <p>US electrical code treats anything that draws its full power for three hours or more as a continuous load. A continuous load should use no more than 80% of the circuit breaker's rating.</p>
+  <table class="specs">
+    <tr><th scope="row">15 A breaker, 120 V</th><td>Up to 12 A, about 1,440 W</td></tr>
+    <tr><th scope="row">20 A breaker, 120 V</th><td>Up to 16 A, about 1,920 W</td></tr>
+    <tr><th scope="row">20 A breaker, 240 V</th><td>Up to 16 A, about 3,840 W</td></tr>
+  </table>
+  <p>That limit covers everything on the circuit, not only the miners. One circuit usually feeds several outlets, often in more than one room, so add up whatever else is plugged in on that breaker. A KD-Box draws about 205 W and an HS-Box about 230 W at the wall, which is under 2 A each at 120 V.</p>
+
+  <h2>Plug straight into the wall</h2>
+  <ul class="plain">
+    <li><strong>Never daisy chain.</strong> Do not plug a power strip into another power strip, or an extension cord into another extension cord. Every extra cord adds resistance, and resistance turns into heat.</li>
+    <li><strong>Use one good power strip at most.</strong> Pick one rated for the total load, plugged directly into a wall outlet.</li>
+    <li><strong>Avoid extension cords where you can.</strong> If you must use one, choose a heavy one rated above your load, and keep it as short as possible.</li>
+    <li><strong>Never run a cord coiled.</strong> Unroll the whole cord. A coiled cord traps its own heat and can melt its insulation.</li>
+    <li><strong>Keep cords uncovered.</strong> Do not run cords under rugs, carpet or furniture, where heat cannot escape.</li>
+  </ul>
+
+  <h2>120 V or 240 V</h2>
+  <p>Most US wall outlets are 120 V. A single 12 V supply for one machine runs from a normal outlet. Some larger supplies made for several machines need 240 V, the kind of circuit a dryer or a range uses. Check the input voltage printed on any supply before you buy it, and have an electrician add a 240 V circuit if you need one.</p>
+
+  <h2>Give it air and keep an eye on it</h2>
+  <ul class="plain">
+    <li>Leave space around the miner and its power supply so the fans can move air.</li>
+    <li>Keep it away from paper, curtains and anything else that burns easily.</li>
+    <li>For the first few days, touch the plugs and cords now and then. Warm is normal. Hot, discolored or smelling of plastic means unplug it and find out why.</li>
+    <li>A breaker that trips is telling you the circuit is overloaded. Move a load to another circuit instead of resetting it again and again.</li>
+  </ul>
+
+  <p class="warn">This is general guidance, not electrical advice for your home. If you are unsure what a circuit can carry, ask a licensed electrician.</p>
+  <p>Power supply options for each machine are on the <a href="/shop/kd-box/">KD-Box</a> and <a href="/shop/hs-box/">HS-Box</a> pages.</p>
 </section>""",
     current="/guides/",
 )
@@ -483,7 +529,7 @@ page(
 page(
     "checkout/",
     "Checkout",
-    "Order a mining machine and pay in XBT.",
+    "Order a mining machine.",
     """<section class="wrap block page-head narrow">
   <h1>Checkout</h1>
   <p class="lede">Tell us where to ship it. You will get your payment details on the next step.</p>
