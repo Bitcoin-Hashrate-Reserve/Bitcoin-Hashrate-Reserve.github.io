@@ -293,7 +293,7 @@ for m in MACHINES:
     </table>
     <p class="fine">{"Power, noise, size and weight" if m['noise_is_stock'] else "Power, size and weight"} are the manufacturer's stock figures.</p>
   </div>
-  <div>
+  <div id="psu">
     <h2>Power supply options</h2>
     <p>This machine needs a 12V supply with one 6-pin (2x3) plug. Goldshell's rule: 80% of the supply's rated watts must cover the machine, so one {m['short']} needs {m['min_psu']} W or more.</p>
     <ul class="psu">
@@ -436,21 +436,70 @@ page(
 )
 
 # ---- Guides ------------------------------------------------------------------
+# Each guide is a card on the Guides page. A guide with no "href" shows as coming soon.
+GUIDES = [
+    {
+        "title": "Powering your miners safely",
+        "href": "/guides/power/",
+        "excerpt": "A miner runs at full power all day. How to keep your circuit, power strip and cords from overheating.",
+        "tags": ["80% rule", "Circuits", "Extension cords", "120 V or 240 V"],
+    },
+    {
+        "title": "Choosing a power supply",
+        "links": [("/shop/kd-box/#psu", "KD-Box options"), ("/shop/hs-box/#psu", "HS-Box options")],
+        "excerpt": "Which 12 V supplies fit a Box miner, how many machines one supply can run, and what to avoid.",
+        "tags": ["PSU", "6-pin 12 V", "Sizing"],
+    },
+    {
+        "title": "Setting up a KD-Box",
+        "excerpt": "From unboxing to hashing: power, network, the web dashboard, and pointing it at a pool and your wallet.",
+        "tags": ["KD-Box", "Setup", "Pool"],
+    },
+    {
+        "title": "Setting up an HS-Box",
+        "excerpt": "From unboxing to hashing: power, network, the web dashboard, and pointing it at a pool and your wallet.",
+        "tags": ["HS-Box", "Setup", "Pool"],
+    },
+]
+
+
+def guide_card(g):
+    tags = "".join(f"<li>{escape(t)}</li>" for t in g["tags"])
+    if g.get("href"):
+        title = f'<a href="{g["href"]}">{escape(g["title"])}</a>'
+        action = f'<a class="button" href="{g["href"]}">Read guide</a>'
+        badge = ""
+    elif g.get("links"):
+        title = escape(g["title"])
+        action = '<p class="guide-links">' + " ".join(f'<a class="text-link" href="{h}">{escape(t)}</a>' for h, t in g["links"]) + "</p>"
+        badge = ""
+    else:
+        title = escape(g["title"])
+        action = ""
+        badge = '<span class="stock soon">Being written</span>'
+    return f"""<li class="card guide-card">
+  <div class="card-body">
+    {badge}
+    <h2>{title}</h2>
+    <p class="guide-excerpt">{escape(g["excerpt"])}</p>
+    <ul class="tags" aria-label="Topics">{tags}</ul>
+    {action}
+  </div>
+</li>"""
+
+
 page(
     "guides/",
     "Guides",
-    "Setup guides for the machines sold at Bitcoin Hashrate Reserve.",
-    """<section class="wrap block page-head narrow">
+    "Setup and safety guides for the machines sold at Bitcoin Hashrate Reserve.",
+    f"""<section class="wrap block page-head">
   <h1>Guides</h1>
-  <p class="lede">One setup guide per machine, written for a first-time miner.</p>
-  <ul class="plain">
-    <li><strong>Setting up a KD-Box.</strong> Being written.</li>
-    <li><strong>Setting up an HS-Box.</strong> Being written.</li>
-    <li><a href="/guides/power/"><strong>Powering your miners safely.</strong></a> Circuits, the 80% rule, power strips and extension cords.</li>
-    <li><strong>Choosing a power supply.</strong> See the power section on the <a href="/shop/kd-box/">KD-Box</a> and <a href="/shop/hs-box/">HS-Box</a> pages.</li>
-  </ul>
-  <p>New to all of this? <a href="/start/">Start here</a>.</p>
-</section>""",
+  <p class="lede">Short, practical guides written for a first-time miner.</p>
+</section>
+<section class="band"><div class="wrap">
+  <ul class="grid guides">{"".join(guide_card(g) for g in GUIDES)}</ul>
+  <p class="fine units-foot">New to all of this? <a href="/start/">Start here</a>.</p>
+</div></section>""",
     current="/guides/",
 )
 
