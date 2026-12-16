@@ -552,11 +552,37 @@ page(
 page(
     "shipping-returns/",
     "Shipping and returns",
-    "Shipping and returns at Bitcoin Hashrate Reserve.",
-    """<section class="wrap block page-head narrow">
+    "Shipping, returns and how machines are tested at Bitcoin Hashrate Reserve.",
+    f"""<section class="wrap block page-head narrow">
   <h1>Shipping and returns</h1>
-  <p class="lede">The full shipping and returns policy will be posted here before the shop takes its first order.</p>
-  <p>It will cover where we ship, how long orders take, what happens if a machine arrives damaged, and how returns work.</p>
+  <p class="lede">Orders ship within 3 business days of payment. All sales are final.</p>
+
+  <h2>Shipping</h2>
+  <ul class="plain">
+    <li>Your order ships within 3 business days after your payment is confirmed on the network.</li>
+    <li>Shipping is included in the price. There is no separate shipping charge.</li>
+    <li>We ship within the United States only.</li>
+    <li>You get an email with your tracking number when your order ships, and it also appears on your order page.</li>
+    <li>Only the box miner is sold. A power supply is never included. Each machine page lists the power supplies that fit it.</li>
+  </ul>
+
+  <h2>How machines are tested</h2>
+  <ul class="plain">
+    <li>A machine is listed for sale only after it has hashed on BLAKE2b for at least 7 days.</li>
+    <li>That test period is how we measure each unit's average hashrate and hardware errors, which are shown on its page.</li>
+    <li>Every machine is verified working again before it ships.</li>
+  </ul>
+
+  <h2>Returns</h2>
+  <p>Returns are not accepted for any unit. All sales are final.</p>
+
+  <h2>If your machine arrives dead or damaged</h2>
+  <ul class="plain">
+    <li>Email {contact_html()} within 7 days of delivery.</li>
+    <li>Include your order link and clear photos of the machine and the packaging.</li>
+    <li>Because each machine is verified working before it ships, we review every case individually and decide on a replacement or a refund case by case.</li>
+    <li>Refunds, when granted, are sent in XBT.</li>
+  </ul>
 </section>""",
 )
 
@@ -574,9 +600,50 @@ page(
     "terms/",
     "Terms",
     "Terms of sale at Bitcoin Hashrate Reserve.",
-    """<section class="wrap block page-head narrow">
-  <h1>Terms</h1>
-  <p class="lede">The terms of sale will be posted here before the shop takes its first order.</p>
+    f"""<section class="wrap block page-head narrow">
+  <h1>Terms of sale</h1>
+  <p class="lede">These terms apply to every order placed at hashrate-reserve.shop.</p>
+
+  <h2>What is sold</h2>
+  <ul class="plain">
+    <li>Used mining machines. Each unit is listed with its own measured details, such as average hashrate and hardware errors.</li>
+    <li>Only the box miner is sold. A power supply is never included.</li>
+    <li>Machines are sold as they are described on their unit page, with no warranty beyond what is written on the <a href="/shipping-returns/">Shipping and returns</a> page.</li>
+  </ul>
+
+  <h2>Price and payment</h2>
+  <ul class="plain">
+    <li>Payment is in XBT only, which is Bitcoin on the BLAKE2b chain.</li>
+    <li>The price shown on the site follows the market. The exact XBT amount for your order is fixed when you place it and is held for the time shown on your order page.</li>
+    <li>Once your payment is seen on the network, your price stays locked even if confirmation takes a while.</li>
+    <li>Your order is paid when your payment has the number of network confirmations shown on your order page.</li>
+    <li>Payments on the network cannot be reversed. Send only XBT, to the exact address on your order page.</li>
+  </ul>
+
+  <h2>Payments that do not match</h2>
+  <ul class="plain">
+    <li>If you send less than the amount due, send more than the amount due, or pay after your price hold has ended, we will contact you by email to sort it out.</li>
+    <li>If a unit is no longer available when a late payment arrives, your payment is refunded.</li>
+  </ul>
+
+  <h2>Shipping, returns and refunds</h2>
+  <ul class="plain">
+    <li>All sales are final and returns are not accepted. The full policy is on the <a href="/shipping-returns/">Shipping and returns</a> page.</li>
+    <li>Refunds, when granted, are sent in XBT, to the refund address you gave at checkout or one you confirm by email.</li>
+    <li>We may cancel and refund an order if we cannot fulfil it.</li>
+  </ul>
+
+  <h2>Using your machine</h2>
+  <ul class="plain">
+    <li>Mining income changes with the network and the market. No return or earning is promised.</li>
+    <li>You are responsible for powering and running your machine safely, including using a suitable power supply and outlet.</li>
+  </ul>
+
+  <h2>Your details</h2>
+  <p>How your order details are handled is described on the <a href="/privacy/">Privacy</a> page.</p>
+
+  <h2>Questions</h2>
+  <p>Email {contact_html()}.</p>
 </section>""",
 )
 
