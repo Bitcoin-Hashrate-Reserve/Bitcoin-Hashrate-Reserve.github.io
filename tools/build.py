@@ -27,7 +27,10 @@ MACHINES = [
         "tagline": "A quiet desktop miner that runs from one power cable.",
         "noise": "35 dB",
         "noise_is_stock": True,
-        "watts": 230,
+        "watts": 130,
+        # Goldshell's figure for BLAKE2b mode. The same box draws 230 W in HNS mode, so supplies are sized for 230 W.
+        "watts_note": "130 W on BLAKE2b, give or take 5%. The same box draws 230 W in HNS mode.",
+        "psu_note": "It draws about 130 W on BLAKE2b, but the supply sizing below allows for the 230 W it can draw in HNS mode, so one supply covers either mode.",
         "min_psu": 290,
         "condition": "Used and tested",
         "psu_included": False,
@@ -36,7 +39,7 @@ MACHINES = [
         "slug": "kd-box",
         "name": "Goldshell KD-Box",
         "short": "KD-Box",
-        "tagline": "The lowest power draw on the shelf, in the same small case.",
+        "tagline": "A small-case miner that runs from one power cable.",
         "noise": "~50-55 dB",
         "noise_is_stock": False,
         "watts": 205,
@@ -264,7 +267,7 @@ for m in MACHINES:
     page(
         f"shop/{m['slug']}/",
         m["name"],
-        f"{m['name']}: {m['watts']} W, one 6-pin 12V cable. {m['tagline']}",
+        f"{m['name']}: {m['watts']} W{' on BLAKE2b' if m.get('watts_note') else ''}, one 6-pin 12V cable. {m['tagline']}",
         f"""<section class="wrap block">
   <p class="crumbs"><a href="/shop/">Shop</a> / {m['name']}</p>
   <div class="product">
@@ -283,7 +286,7 @@ for m in MACHINES:
   <div>
     <h2>Specifications</h2>
     <table class="specs">
-      <tr><th scope="row">Power at the wall</th><td>{m['watts']} W, give or take 5%</td></tr>
+      <tr><th scope="row">Power at the wall</th><td>{m.get('watts_note') or str(m['watts']) + ' W, give or take 5%'}</td></tr>
       <tr><th scope="row">Power input</th><td>One 6-pin (2x3) cable, 12V</td></tr>
       <tr><th scope="row">Noise</th><td>{m['noise']}</td></tr>
       <tr><th scope="row">Size</th><td>175 x 150 x 84 mm</td></tr>
@@ -295,7 +298,7 @@ for m in MACHINES:
   </div>
   <div id="psu">
     <h2>Power supply options</h2>
-    <p>This machine needs a 12V supply with one 6-pin (2x3) plug. Goldshell's rule: 80% of the supply's rated watts must cover the machine, so one {m['short']} needs {m['min_psu']} W or more.</p>
+    <p>This machine needs a 12V supply with one 6-pin (2x3) plug. Goldshell's rule: 80% of the supply's rated watts must cover the machine, so one {m['short']} needs {m['min_psu']} W or more.{(' ' + m['psu_note']) if m.get('psu_note') else ''}</p>
     <ul class="psu">
       <li><h3>For one machine</h3><p>A 12V supply rated 300 W or more with a 6-pin plug.</p></li>
       <li><h3>For up to four machines</h3><p><a href="https://apextomining.com/product/goldshell-1200w-psu-power-supply/">Goldshell 1200W PSU</a>, made for the Box series. This listing states an input of 176 to 264 V, so check it suits your outlet before you buy.</p></li>
@@ -410,7 +413,7 @@ page(
   <ul class="plain">
     <li><strong>A machine.</strong> A <a href="/shop/kd-box/">KD-Box</a> or an <a href="/shop/hs-box/">HS-Box</a>.</li>
     <li><strong>A power supply.</strong> Each machine page lists the ones that fit. Most machines are sold without one.</li>
-    <li><strong>A wall outlet.</strong> One machine draws 205 to 230 W, about the same as a desktop computer.</li>
+    <li><strong>A wall outlet.</strong> One machine draws about 130 to 205 W, less than a typical desktop computer.</li>
     <li><strong>An Ethernet cable and a free port on your router.</strong></li>
     <li><strong>An XBT address you control</strong>, so your earnings go straight to you. <a href="https://crossbillwallet.com">Crossbill Wallet</a> can give you one.</li>
     <li><strong>A pool to mine with</strong>, or your own node if you run one.</li>
@@ -519,7 +522,7 @@ page(
     <tr><th scope="row">20 A breaker, 120 V</th><td>Up to 16 A, about 1,920 W</td></tr>
     <tr><th scope="row">20 A breaker, 240 V</th><td>Up to 16 A, about 3,840 W</td></tr>
   </table>
-  <p>That limit covers everything on the circuit, not only the miners. One circuit usually feeds several outlets, often in more than one room, so add up whatever else is plugged in on that breaker. A KD-Box draws about 205 W and an HS-Box about 230 W at the wall, which is under 2 A each at 120 V.</p>
+  <p>That limit covers everything on the circuit, not only the miners. One circuit usually feeds several outlets, often in more than one room, so add up whatever else is plugged in on that breaker. A KD-Box draws about 205 W and an HS-Box about 130 W on BLAKE2b (230 W in HNS mode) at the wall, which is under 2 A each at 120 V.</p>
 
   <h2>Plug straight into the wall</h2>
   <ul class="plain">
