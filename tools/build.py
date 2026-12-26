@@ -74,7 +74,7 @@ def page(path, title, description, body, current="", scripts=(), frames="", refe
     )
     full_title = SITE if path == "" else f"{title} | {SITE}"
     notice = (
-        "Opening soon."
+        "Store Opening January 4th, 2027"
         if PRELAUNCH
         else ""
     )
