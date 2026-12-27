@@ -59,7 +59,10 @@ NAV = [
 ]
 
 
-def page(path, title, description, body, current="", scripts=(), frames="", referrer=""):
+PAGES = []  # every page a search engine should know about, for sitemap.xml
+
+
+def page(path, title, description, body, current="", scripts=(), frames="", referrer="", noindex=False, file=None):
     if path == "sell/" and not SELL_ENABLED:
         # The Sell page is switched off: make sure no old copy stays published.
         old = ROOT / "sell" / "index.html"
@@ -72,7 +75,7 @@ def page(path, title, description, body, current="", scripts=(), frames="", refe
         f'<li><a href="{href}"{cur if href == current else ""}>{label}</a></li>'
         for href, label in NAV
     )
-    full_title = SITE if path == "" else f"{title} | {SITE}"
+    full_title = SITE if path == "" and not file else f"{title} | {SITE}"
     notice = (
         "Store Opening January 4th, 2027"
         if PRELAUNCH
@@ -86,6 +89,10 @@ def page(path, title, description, body, current="", scripts=(), frames="", refe
     )
     script_tags = "".join(f'<script src="/assets/{name}" defer></script>\n' for name in ("shop.js", *scripts))
     referrer_tag = f'<meta name="referrer" content="{referrer}">\n' if referrer else ""
+    if noindex:
+        referrer_tag += '<meta name="robots" content="noindex">\n'
+    else:
+        PAGES.append(path)
     html = f"""<!DOCTYPE html>
 <html lang="en" data-prelaunch="{1 if PRELAUNCH else 0}">
 <head>
@@ -98,9 +105,9 @@ def page(path, title, description, body, current="", scripts=(), frames="", refe
 <meta property="og:title" content="{escape(full_title)}">
 <meta property="og:description" content="{escape(description)}">
 <meta property="og:type" content="website">
-<meta property="og:url" content="https://{DOMAIN}/{path}">
+{'' if file else f'<meta property="og:url" content="https://{DOMAIN}/{path}">'}
 <meta property="og:image" content="https://{DOMAIN}/assets/img/hashrate-reserve-3.jpeg">
-<link rel="canonical" href="https://{DOMAIN}/{path}">
+{'' if file else f'<link rel="canonical" href="https://{DOMAIN}/{path}">'}
 <link rel="icon" href="/assets/img/hashrate-reserve-1.jpeg" type="image/jpeg">
 <link rel="preload" href="/assets/fonts/archivo.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/assets/site.css">
@@ -142,7 +149,7 @@ def page(path, title, description, body, current="", scripts=(), frames="", refe
 {script_tags}</body>
 </html>
 """
-    out = ROOT / path / "index.html"
+    out = ROOT / file if file else ROOT / path / "index.html"
     out.parent.mkdir(parents=True, exist_ok=True)
     out.write_text(html, encoding="utf-8")
 
@@ -358,6 +365,7 @@ page(
 </section>""",
     current="/shop/",
     scripts=("unit.js",),
+    noindex=True,
 )
 
 # ---- Sell --------------------------------------------------------------------
@@ -412,7 +420,7 @@ page(
   <h2>What you need</h2>
   <ul class="plain">
     <li><strong>A machine.</strong> A <a href="/shop/kd-box/">KD-Box</a> or an <a href="/shop/hs-box/">HS-Box</a>.</li>
-    <li><strong>A power supply.</strong> Each machine page lists the ones that fit. Most machines are sold without one.</li>
+    <li><strong>A power supply.</strong> Machines are sold without one. Each machine page lists the ones that fit.</li>
     <li><strong>A wall outlet.</strong> One machine draws about 130 to 205 W, less than a typical desktop computer.</li>
     <li><strong>An Ethernet cable and a free port on your router.</strong></li>
     <li><strong>An XBT address you control</strong>, so your earnings go straight to you. <a href="https://crossbillwallet.com">Crossbill Wallet</a> can give you one.</li>
@@ -617,6 +625,7 @@ page(
   </form>
 </section>""",
     scripts=("checkout.js",),
+    noindex=True,
 )
 
 # ---- Order status ------------------------------------------------------------
@@ -666,6 +675,7 @@ page(
   <p class="fine" id="od-foot" hidden>This page updates by itself. Keep its link private: it is the only way back to this order.</p>
 </section>""",
     scripts=("vendor/qrcode.js", "order.js"),
+    noindex=True,
     referrer="no-referrer",
 )
 
@@ -784,5 +794,32 @@ page(
   </ul>
 </section>""",
 )
+
+# ---- Page not found ----------------------------------------------------------
+# GitHub Pages shows 404.html for any address that does not exist.
+page(
+    "",
+    "Page not found",
+    "This page does not exist.",
+    """<section class="wrap block page-head narrow">
+  <h1>Page not found</h1>
+  <p class="lede">There is nothing at this address. The link may be mistyped, or the page may have moved.</p>
+  <p><a class="button" href="/shop/">Shop machines</a></p>
+  <ul class="plain">
+    <li><a href="/">Homepage</a></li>
+    <li><a href="/guides/">Guides</a></li>
+    <li><a href="/contact/">Contact</a></li>
+  </ul>
+  <p>Looking for an order? Open the link in your order email. It is the only way back to your order page.</p>
+</section>""",
+    noindex=True,
+    file="404.html",
+)
+
+# ---- For search engines ------------------------------------------------------
+urls = "".join(f"  <url><loc>https://{DOMAIN}/{p}</loc></url>\n" for p in PAGES)
+(ROOT / "sitemap.xml").write_text(
+    '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' + urls + "</urlset>\n", encoding="utf-8")
+(ROOT / "robots.txt").write_text(f"User-agent: *\nAllow: /\n\nSitemap: https://{DOMAIN}/sitemap.xml\n", encoding="utf-8")
 
 print("Built", len(list(ROOT.glob("**/index.html"))), "pages")
