@@ -4,6 +4,7 @@
 Run from the repo root:  python3 tools/build.py
 Edit the settings and machine list below, run the script, then commit the result.
 """
+import re
 from html import escape
 from pathlib import Path
 
@@ -41,6 +42,8 @@ MACHINES = [
         "short": "KD-Box",
         "tagline": "A small-case miner that runs from one power cable.",
         "noise": "~50-55 dB",
+        "software": "Converted to mine BLAKE2b, and fully set up with our free Crossbill Mining Dashboard before we sell it",
+        "managing": "With Crossbill Mining Dashboard or any other tool you prefer. The original Goldshell page no longer controls it",
         "noise_is_stock": False,
         "watts": 205,
         "min_psu": 260,
@@ -300,6 +303,7 @@ for m in MACHINES:
       <tr><th scope="row">Weight</th><td>2 kg</td></tr>
       <tr><th scope="row">Network</th><td>Ethernet</td></tr>
       <tr><th scope="row">Condition</th><td>{m['condition']}</td></tr>
+      {f"<tr><th scope='row'>Software</th><td>{m['software']}</td></tr><tr><th scope='row'>Managing it</th><td>{m['managing']}</td></tr>" if m.get('software') else ''}
     </table>
     <p class="fine">{"Power, noise, size and weight" if m['noise_is_stock'] else "Power, size and weight"} are the manufacturer's stock figures.</p>
   </div>
@@ -512,6 +516,19 @@ page(
     current="/guides/",
 )
 
+def guide_rows(html):
+    """Lays a guide out across the full page: each heading on the left with its content beside it,
+    and a KD-Box note next to the HS-Box note that follows it."""
+    note = r'  <div class="unit-note">\n(?:(?!</div>).)*\n  </div>\n'
+    html = re.sub(f"({note})({note})", r'  <div class="unit-pair">\n\1\2  </div>\n', html, flags=re.S)
+    head, *rows = html.split("  <h2>")
+    out = [head]
+    for row in rows:
+        title, rest = row.split("</h2>\n", 1)
+        out.append(f'  <div class="guide-row"><h2>{title}</h2>\n  <div class="guide-body">\n{rest}  </div></div>\n')
+    return "".join(out)
+
+
 WIRING = """<figure class="wiring">
   <svg viewBox="0 0 640 400" role="img" aria-labelledby="wiring-t">
     <title id="wiring-t">How a KD-Box or HS-Box connects: a wall outlet feeds the 12 volt power supply, which feeds the box through a 6-pin cable. An Ethernet cable joins the box to your router, and your laptop is on the same router.</title>
@@ -542,16 +559,16 @@ page(
     "guides/setup/",
     "Setting up a KD-Box or HS-Box",
     "How to set up a Goldshell KD-Box or HS-Box to mine Bitcoin on BLAKE2b: inspection, power, network, mode and pool settings.",
-    f"""<section class="wrap block page-head narrow">
-  <p class="crumbs"><a href="/guides/">Guides</a> / Setting up a KD-Box or HS-Box</p>
+    '<section class="wrap block page-head guide-wide">\n' + guide_rows(f"""  <p class="crumbs"><a href="/guides/">Guides</a> / Setting up a KD-Box or HS-Box</p>
   <h1>Setting up a <span class="nowrap">KD-Box</span> or <span class="nowrap">HS-Box</span></h1>
-  <p class="lede">Both boxes plug in the same way. Their software is different, so steps 6 to 9 have a note for each one. Read it through once before you plug anything in.</p>
+  <p class="lede">Both boxes plug in the same way. Their software is different, so steps 6 to 8 have a note for each one. Read it through once before you plug anything in.</p>
 
   <h2>How the two boxes differ</h2>
   <table class="compare">
     <tr><td></td><th scope="col">KD-Box</th><th scope="col">HS-Box</th></tr>
     <tr><th scope="row">Software</th><td>Converted to mine BLAKE2b</td><td>Goldshell's own</td></tr>
-    <tr><th scope="row">You manage it in</th><td>Crossbill Mining Dashboard</td><td>Its own web page</td></tr>
+    <tr><th scope="row">We set it up with</th><td>Crossbill Mining Dashboard</td><td>Its own web page</td></tr>
+    <tr><th scope="row">You can manage it with</th><td>The same, or any tool you prefer</td><td>Its own web page</td></tr>
     <tr><th scope="row">Mining mode</th><td>Already set</td><td>Set to blake2b(SC)</td></tr>
     <tr><th scope="row">Reset button</th><td>Do not use it</td><td>Safe to use</td></tr>
   </table>
@@ -563,10 +580,17 @@ page(
     <li><strong>A laptop</strong> on the same home network. Turn off any VPN while you do this.</li>
     <li><strong>A new XBT address</strong> made for mining, from a wallet you control. Do not use an address that ever held coins on the older SHA-256 chain.</li>
     <li><strong>Somewhere to point the miner.</strong> That is your own gateway or a pool. Step 8 explains the choice, so read it first.</li>
-    <li><strong>For a KD-Box only: Crossbill Mining Dashboard.</strong> It is free and runs on a StartOS server or on your own computer.</li>
+    <li><strong>For a KD-Box: a way to manage it.</strong> See the note below.</li>
   </ul>
+  <div class="unit-pair picture">
+  <div class="unit-note">
+    <h3>Managing a KD-Box is your choice</h3>
+    <p>Every KD-Box we sell was converted and fully set up for BLAKE2b with our own Crossbill Mining Dashboard. It is free, and it runs on a StartOS server or your own computer, so this guide uses it for the examples.</p>
+    <p>You do not have to use it. There are other tools and good guides from other miners online, and you can also run the <a href="https://gist.github.com/miningdegen/7c4dea0a4fb28be2a50e886328a581f0">conversion script by Mining Degen</a> yourself over SSH. If you go another way, follow that guide for steps 6 to 8.</p>
+  </div>
 
   {WIRING}
+  </div>
 
   <h2>1. Look it over</h2>
   <p>Take the miner out of the box and check it in good light. The fans should be clean enough to turn freely, and nothing inside should rattle. Look closely at the power connector on the back.</p>
@@ -594,7 +618,7 @@ page(
     <h3>KD-Box</h3>
     <ol class="plain">
       <li>Find the KD-Box in your router's list of devices and note its address, such as 192.168.1.87. Reserve that address in the router so it never changes.</li>
-      <li>Install Crossbill Mining Dashboard. On StartOS, add the Crossbill registry, <code>https://start9.crossbillwallet.com</code>, and install it from there. On your own computer, follow the steps on <a href="https://github.com/crossbill-wallet/kdbox-dashboard">its GitHub page</a>.</li>
+      <li>Open the tool you want to manage it with. To use Crossbill Mining Dashboard on StartOS, add the Crossbill registry, <code>https://start9.crossbillwallet.com</code>, and install it from there. On your own computer, follow the steps on <a href="https://github.com/crossbill-wallet/kdbox-dashboard">its GitHub page</a>.</li>
     </ol>
     <p>The miner's own Goldshell page may open for a minute and then freeze. That is normal on a converted KD-Box.</p>
   </div>
@@ -609,7 +633,7 @@ page(
   <h2>7. Check that it mines BLAKE2b</h2>
   <div class="unit-note">
     <h3>KD-Box</h3>
-    <p>Nothing to set. We convert and test every KD-Box on BLAKE2b before we sell it.</p>
+    <p>Nothing to set. It was converted, set up and tested on BLAKE2b before we sold it.</p>
     <p><strong>Do not update its firmware, and do not hold its reset button.</strong> Either one could undo the conversion or lock you out of the miner.</p>
   </div>
   <div class="unit-note">
@@ -634,8 +658,9 @@ page(
   <p>Use the gateway's stratum port, not the port of its web page. They are easy to mix up.</p>
   <div class="unit-note">
     <h3>KD-Box</h3>
-    <p>On StartOS, open Crossbill Mining Dashboard and run the action called <strong>Convert a KD Box</strong>. On your own computer, run <code>python3 kdbox_dashboard.py convert</code>. Enter the miner's address, then the pool address, port and worker. Leave the passwords empty.</p>
-    <p>Your KD-Box is already converted. The tool sees that, changes only the pool, and adds the miner to your dashboard. Until you do this, the miner earns nothing for you.</p>
+    <p><strong>With Crossbill Mining Dashboard:</strong> on StartOS, run its action called <strong>Convert a KD Box</strong>. On your own computer, run <code>python3 kdbox_dashboard.py convert</code>. Enter the miner's address, then the pool address, port and worker. Leave the passwords empty. Your KD-Box is already converted, so this changes only the pool and adds the miner to your dashboard.</p>
+    <p><strong>With another tool:</strong> enter the same pool details there.</p>
+    <p>Either way, the miner earns nothing for you until its pool is changed to yours.</p>
   </div>
   <div class="unit-note">
     <h3>HS-Box</h3>
@@ -644,7 +669,7 @@ page(
 
   <h2>9. Check that it is hashing</h2>
   <ol class="plain">
-    <li>Look at the hashrate: in Crossbill Mining Dashboard for a KD-Box, on the miner's own page for an HS-Box. It climbs slowly. Give it an hour, then compare the average with the one listed for your unit.</li>
+    <li>Look at the hashrate: in your dashboard for a KD-Box, on the miner's own page for an HS-Box. It climbs slowly. Give it an hour, then compare the average with the one listed for your unit.</li>
     <li>If you run a gateway, open its page. The number of connected miners should have gone up by one.</li>
     <li>Look up your address on the pool's site. The new hashrate shows there after a while, and your share starts to grow.</li>
     <li>For a KD-Box, watch the temperature for the first hour. It stops itself at 84 C to protect the chips.</li>
@@ -663,8 +688,8 @@ page(
   <div class="unit-note">
     <h3>KD-Box</h3>
     <ul class="plain">
-      <li><strong>It dropped off the dashboard after a power cut.</strong> Check whether your router gave it a new address. If the address is the same, run Convert a KD Box again with the same details, then switch the miner off and on.</li>
-      <li><strong>It stopped itself.</strong> The dashboard shows the reason. Check the fans and the airflow before you start it again.</li>
+      <li><strong>It dropped off the dashboard after a power cut.</strong> Check whether your router gave it a new address. If the address is the same and you use Crossbill Mining Dashboard, run Convert a KD Box again with the same details, then switch the miner off and on.</li>
+      <li><strong>It stopped itself.</strong> Your dashboard shows the reason. Check the fans and the airflow before you start it again.</li>
     </ul>
   </div>
   <div class="unit-note">
@@ -676,7 +701,7 @@ page(
   </div>
   <p>Still stuck? <a href="/contact/">Email us</a> with your unit number and a photo of the screen. Cover up your wallet address first.</p>
   <p>Next: <a href="/guides/power/">Powering your miners safely</a>.</p>
-</section>""",
+""") + "</section>",
     current="/guides/",
 )
 

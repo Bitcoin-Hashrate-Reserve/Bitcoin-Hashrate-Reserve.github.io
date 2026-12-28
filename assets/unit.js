@@ -109,6 +109,10 @@
     (u.extra || []).forEach(function (pair) {
       if (pair && pair.length === 2) row(facts, String(pair[0]), String(pair[1]));
     });
+    if (u.model === "kd-box") {
+      row(facts, "Software", "Converted to mine BLAKE2b, and fully set up with our free Crossbill Mining Dashboard before we sell it");
+      row(facts, "Managing it", "With Crossbill Mining Dashboard or any other tool you prefer. The original Goldshell page no longer controls it");
+    }
     row(facts, "Power supply", "Not included");
   });
 })();

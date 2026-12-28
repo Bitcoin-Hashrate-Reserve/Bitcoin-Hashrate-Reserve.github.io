@@ -407,7 +407,7 @@ main code { padding: 0.05em 0.3em; border-radius: 4px; background: var(--surface
 
 /* Setup guide: notes for one model, and the table comparing the two */
 .unit-note { margin-top: 1rem; padding: 1rem 1.25rem 1.1rem; background: var(--surface); border: 1px solid var(--line); border-radius: 8px; }
-.page-head.narrow .unit-note h3 { margin: 0 0 0.4rem; color: var(--accent); }
+.unit-note h3, .page-head.narrow .unit-note h3 { margin: 0 0 0.4rem; color: var(--accent); }
 .unit-note code { background: var(--bg); }
 .compare { width: 100%; border-collapse: collapse; margin-top: 0.75rem; }
 .compare th, .compare td { text-align: left; vertical-align: top; padding: 0.6rem 0.75rem 0.6rem 0; border-bottom: 1px solid var(--line); }
@@ -416,3 +416,22 @@ main code { padding: 0.05em 0.3em; border-radius: 4px; background: var(--surface
 .compare th[scope="col"] { color: var(--accent); }
 .unit-note ol + p, .unit-note + p, .page-head.narrow .unit-note + p { margin-top: 1rem; }
 .nowrap { white-space: nowrap; }
+
+/* A guide across the full page: heading on the left, content on the right */
+.guide-wide > .lede { max-width: 48rem; }
+.guide-row { display: grid; grid-template-columns: 14rem minmax(0, 1fr); gap: 0 3rem; padding: 2rem 0; border-top: 1px solid var(--line); }
+.guide-wide > .lede + .guide-row, .guide-wide > .crumbs ~ .guide-row:first-of-type { margin-top: 2.5rem; }
+.guide-row h2 { margin: 0; font-size: 1.375rem; line-height: 1.25; }
+.guide-body > :first-child { margin-top: 0; }
+.guide-body h3 { margin: 1.5rem 0 0.35rem; }
+.guide-body .unit-note h3 { margin-top: 0; }
+.guide-body > ul.plain:first-child li:first-child, .guide-body > ol.plain:first-child li:first-child { margin-top: 0; }
+.guide-body .specs + p { margin-top: 0.9rem; }
+.guide-body .wiring { margin: 1.25rem 0 0; }
+.unit-pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; margin-top: 1rem; }
+.unit-pair .unit-note { margin-top: 0; }
+@media (max-width: 60rem) { .unit-pair { grid-template-columns: minmax(0, 1fr); } }
+@media (max-width: 48rem) { .guide-row { grid-template-columns: minmax(0, 1fr); gap: 0.75rem; padding: 1.5rem 0; } }
+.guide-body .unit-pair .wiring { margin: 0; }
+.guide-body .unit-pair + p { margin-top: 1.25rem; }
+#psu .warn + p { margin-top: 1rem; }
