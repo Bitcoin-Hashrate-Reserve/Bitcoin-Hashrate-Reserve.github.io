@@ -709,8 +709,7 @@ page(
     "guides/power/",
     "Powering your miners safely",
     "How to plug in box miners safely at home: circuits, the 80% rule, power strips, extension cords and 120 V or 240 V supplies.",
-    """<section class="wrap block page-head narrow">
-  <p class="crumbs"><a href="/guides/">Guides</a> / Powering your miners safely</p>
+    '<section class="wrap block page-head guide-wide">\n' + guide_rows("""  <p class="crumbs"><a href="/guides/">Guides</a> / Powering your miners safely</p>
   <h1>Powering your miners safely</h1>
   <p class="lede">A miner runs at full power all day, every day. Wiring that is fine for a lamp or a phone charger can overheat under that kind of load, so a few rules matter more than usual.</p>
 
@@ -745,7 +744,7 @@ page(
 
   <p class="warn">This is general guidance, not electrical advice for your home. If you are unsure what a circuit can carry, ask a licensed electrician.</p>
   <p>Power supply options for each machine are on the <a href="/shop/kd-box/">KD-Box</a> and <a href="/shop/hs-box/">HS-Box</a> pages.</p>
-</section>""",
+""") + "</section>",
     current="/guides/",
 )
 
