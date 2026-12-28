@@ -435,3 +435,9 @@ main code { padding: 0.05em 0.3em; border-radius: 4px; background: var(--surface
 .guide-body .unit-pair .wiring { margin: 0; }
 .guide-body .unit-pair + p { margin-top: 1.25rem; }
 #psu .warn + p { margin-top: 1rem; }
+.guide-wide > h1 + .guide-row { margin-top: 2.25rem; }
+/* Questions are longer than guide headings, so they get a wider column */
+.faq .guide-row { grid-template-columns: 21rem minmax(0, 1fr); padding: 1.5rem 0; }
+.faq .guide-row h2 { font-size: 1.1875rem; }
+@media (max-width: 48rem) { .faq .guide-row { grid-template-columns: minmax(0, 1fr); gap: 0.4rem; padding: 1.25rem 0; } }
+.guide-body > .plain + p:has(> .button) { margin-top: 1.5rem; }

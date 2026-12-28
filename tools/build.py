@@ -157,6 +157,19 @@ def page(path, title, description, body, current="", scripts=(), frames="", refe
     out.write_text(html, encoding="utf-8")
 
 
+def guide_rows(html):
+    """Lays a guide out across the full page: each heading on the left with its content beside it,
+    and a KD-Box note next to the HS-Box note that follows it."""
+    note = r'  <div class="unit-note">\n(?:(?!</div>).)*\n  </div>\n'
+    html = re.sub(f"({note})({note})", r'  <div class="unit-pair">\n\1\2  </div>\n', html, flags=re.S)
+    head, *rows = html.split("  <h2>")
+    out = [head]
+    for row in rows:
+        title, rest = row.split("</h2>\n", 1)
+        out.append(f'  <div class="guide-row"><h2>{title}</h2>\n  <div class="guide-body">\n{rest}  </div></div>\n')
+    return "".join(out)
+
+
 def psu_line(m):
     return "PSU included" if m["psu_included"] else "PSU sold separately"
 
@@ -200,6 +213,9 @@ SELL_CALLOUT = """<section class="wrap block" aria-labelledby="sell-title">
     <a class="button quiet" href="/sell/">Sell your machine</a>
   </div>
 </section>""" if SELL_ENABLED else ""
+OPENING_FAQ = """  <h2>When does the shop open?</h2>
+  <p>January 4th, 2027.</p>
+""" if PRELAUNCH else ""
 SELL_FAQ = """  <h2>Can I sell you my machine?</h2>
   <p>Yes. See <a href="/sell/">Sell your machine</a>.</p>
 """ if SELL_ENABLED else ""
@@ -418,8 +434,7 @@ page(
     "start/",
     "Start here",
     "What you need to start mining Bitcoin on BLAKE2b at home.",
-    """<section class="wrap block page-head narrow">
-  <h1>Start here</h1>
+    '<section class="wrap block page-head guide-wide">\n' + guide_rows("""  <h1>Start here</h1>
   <p class="lede">Everything a first machine needs, in plain terms.</p>
 
   <h2>What you need</h2>
@@ -448,7 +463,7 @@ page(
   </ul>
 
   <p><a class="button" href="/shop/">Shop machines</a></p>
-</section>""",
+""") + "</section>",
     current="/start/",
 )
 
@@ -515,19 +530,6 @@ page(
 </div></section>""",
     current="/guides/",
 )
-
-def guide_rows(html):
-    """Lays a guide out across the full page: each heading on the left with its content beside it,
-    and a KD-Box note next to the HS-Box note that follows it."""
-    note = r'  <div class="unit-note">\n(?:(?!</div>).)*\n  </div>\n'
-    html = re.sub(f"({note})({note})", r'  <div class="unit-pair">\n\1\2  </div>\n', html, flags=re.S)
-    head, *rows = html.split("  <h2>")
-    out = [head]
-    for row in rows:
-        title, rest = row.split("</h2>\n", 1)
-        out.append(f'  <div class="guide-row"><h2>{title}</h2>\n  <div class="guide-body">\n{rest}  </div></div>\n')
-    return "".join(out)
-
 
 WIRING = """<figure class="wiring">
   <svg viewBox="0 0 640 400" role="img" aria-labelledby="wiring-t">
@@ -753,8 +755,7 @@ page(
     "faq/",
     "FAQ",
     "Common questions about buying from Bitcoin Hashrate Reserve.",
-    f"""<section class="wrap block page-head narrow">
-  <h1>Questions and answers</h1>
+    '<section class="wrap block page-head guide-wide faq">\n' + guide_rows(f"""  <h1>Questions and answers</h1>
   <h2>How do I pay?</h2>
   <p>In XBT only. There are no cards, bank transfers or other coins.</p>
   <h2>Why does the price change?</h2>
@@ -763,8 +764,7 @@ page(
   <p>When you place an order, your XBT price is locked for a short time, shown as a countdown on your order page. Once your payment is seen on the network, the clock stops.</p>
   <h2>My payment is taking a long time. Is that a problem?</h2>
   <p>No. A payment sent with a very low network fee can take a while to confirm. Your price stays locked from the moment the payment is first seen, and your order page updates by itself.</p>
-{"  <h2>When does the shop open?</h2><p>January 4th, 2027.</p>" if PRELAUNCH else ""}
-  <h2>Do machines come with a power supply?</h2>
+{OPENING_FAQ}  <h2>Do machines come with a power supply?</h2>
   <p>No. Only the machine is sold. The <a href="/shop/kd-box/#psu">KD-Box</a> and <a href="/shop/hs-box/#psu">HS-Box</a> pages list the supplies that fit.</p>
   <h2>What do these machines mine?</h2>
   <p>Bitcoin on BLAKE2b. That is the only chain this shop serves.</p>
@@ -772,7 +772,7 @@ page(
   <p>About 180 days after each block is found. The network holds newly mined coins for that long until September 2027. See <a href="/start/">what to expect</a>.</p>
 {SELL_FAQ}  <h2>How do I reach you?</h2>
   <p>Through {contact_html()}.</p>
-</section>""",
+""") + "</section>",
     current="/faq/",
 )
 
@@ -875,8 +875,7 @@ page(
     "shipping-returns/",
     "Shipping and returns",
     "Shipping, returns and how machines are tested at Bitcoin Hashrate Reserve.",
-    f"""<section class="wrap block page-head narrow">
-  <h1>Shipping and returns</h1>
+    '<section class="wrap block page-head guide-wide">\n' + guide_rows(f"""  <h1>Shipping and returns</h1>
   <p class="lede">Orders ship within 3 business days of payment. All sales are final.</p>
 
   <h2>Shipping</h2>
@@ -905,7 +904,7 @@ page(
     <li>Because each machine is verified working before it ships, we review every case individually and decide on a replacement or a refund case by case.</li>
     <li>Refunds, when granted, are sent in XBT.</li>
   </ul>
-</section>""",
+""") + "</section>",
 )
 
 page(
@@ -922,8 +921,7 @@ page(
     "terms/",
     "Terms",
     "Terms of sale at Bitcoin Hashrate Reserve.",
-    f"""<section class="wrap block page-head narrow">
-  <h1>Terms of sale</h1>
+    '<section class="wrap block page-head guide-wide">\n' + guide_rows(f"""  <h1>Terms of sale</h1>
   <p class="lede">These terms apply to every order placed at hashrate-reserve.shop.</p>
 
   <h2>What is sold</h2>
@@ -966,7 +964,7 @@ page(
 
   <h2>Questions</h2>
   <p>Email {contact_html()}.</p>
-</section>""",
+""") + "</section>",
 )
 
 page(
