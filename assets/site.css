@@ -395,3 +395,24 @@ button.button:disabled { background: var(--surface); border-color: var(--line); 
 .guide-card .button, .guide-links { margin-top: auto; padding-top: 0.4rem; }
 .guide-card .button { padding: 0.5rem 0.9rem; font-size: 0.9375rem; }
 .guide-links { display: flex; gap: 1rem; flex-wrap: wrap; }
+
+/* Wiring picture in the setup guides */
+.wiring { margin: 2rem 0; padding: 1.25rem; background: var(--surface); border: 1px solid var(--line); border-radius: 8px; }
+.wiring svg { display: block; width: 100%; max-width: 34rem; height: auto; margin: 0 auto; }
+.wiring figcaption { margin-top: 0.75rem; text-align: center; font-weight: 600; }
+main code { padding: 0.05em 0.3em; border-radius: 4px; background: var(--surface); font-size: 0.9375em; overflow-wrap: anywhere; }
+.page-head.narrow h3 { margin: 1.5rem 0 0.35rem; }
+.page-head.narrow .specs + p { margin-top: 0.9rem; }
+.page-head.narrow .specs { margin-top: 0.75rem; }
+
+/* Setup guide: notes for one model, and the table comparing the two */
+.unit-note { margin-top: 1rem; padding: 1rem 1.25rem 1.1rem; background: var(--surface); border: 1px solid var(--line); border-radius: 8px; }
+.page-head.narrow .unit-note h3 { margin: 0 0 0.4rem; color: var(--accent); }
+.unit-note code { background: var(--bg); }
+.compare { width: 100%; border-collapse: collapse; margin-top: 0.75rem; }
+.compare th, .compare td { text-align: left; vertical-align: top; padding: 0.6rem 0.75rem 0.6rem 0; border-bottom: 1px solid var(--line); }
+.compare th[scope="row"] { font-weight: 500; color: var(--muted); width: 30%; }
+.compare td { font-weight: 600; width: 35%; }
+.compare th[scope="col"] { color: var(--accent); }
+.unit-note ol + p, .unit-note + p, .page-head.narrow .unit-note + p { margin-top: 1rem; }
+.nowrap { white-space: nowrap; }

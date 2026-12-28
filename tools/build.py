@@ -312,6 +312,7 @@ for m in MACHINES:
       <li><h3>For up to five machines</h3><p><a href="https://www.goldshell.com/product/goldshell-1500w-psu/">Goldshell 1500W PSU</a>. It has 1,200 W usable by the same rule, as long as your unit has five cables.</p></li>
     </ul>
     <p class="warn">Goldshell warns that ATX computer power supplies can shorten the life of the machine. Supplies rated 240 W are too small.</p>
+    <p><a class="text-link" href="/guides/setup/">How to set up {'an' if m['short'].startswith('H') else 'a'} {m['short']}</a></p>
     <p><a class="text-link" href="/guides/power/">How to power your miners safely at home</a></p>
   </div>
 </section>
@@ -424,7 +425,7 @@ page(
     <li><strong>A wall outlet.</strong> One machine draws about 130 to 205 W, less than a typical desktop computer.</li>
     <li><strong>An Ethernet cable and a free port on your router.</strong></li>
     <li><strong>An XBT address you control</strong>, so your earnings go straight to you. <a href="https://crossbillwallet.com">Crossbill Wallet</a> can give you one.</li>
-    <li><strong>A pool to mine with</strong>, or your own node if you run one.</li>
+    <li><strong>Somewhere to point it.</strong> That is your own node and gateway, or a pool that accepts direct connections. Step 8 of the <a href="/guides/setup/">setup guide</a> explains the difference, and why it affects whether you get paid.</li>
   </ul>
 
   <h2>Where to put it</h2>
@@ -438,7 +439,8 @@ page(
   <ul class="plain">
     <li>Mining income changes every day with the network and the price. Nobody can promise a return.</li>
     <li>Your electricity bill goes up. Multiply the machine's watts by your power rate before you buy.</li>
-    <li>A small machine finds rewards through a pool in small, regular pieces.</li>
+    <li>A small machine earns through a pool in small pieces.</li>
+    <li><strong>Mined coins are locked for about 180 days.</strong> This is a rule of the network for every block found since November 2026, planned to last until September 2027. The coins are yours, but you cannot spend them until the wait is over.</li>
   </ul>
 
   <p><a class="button" href="/shop/">Shop machines</a></p>
@@ -462,14 +464,10 @@ GUIDES = [
         "tags": ["PSU", "6-pin 12 V", "Sizing"],
     },
     {
-        "title": "Setting up a KD-Box",
-        "excerpt": "From unboxing to hashing: power, network, the web dashboard, and pointing it at a pool and your wallet.",
-        "tags": ["KD-Box", "Setup", "Pool"],
-    },
-    {
-        "title": "Setting up an HS-Box",
-        "excerpt": "From unboxing to hashing: power, network, the web dashboard, and pointing it at a pool and your wallet.",
-        "tags": ["HS-Box", "Setup", "Pool"],
+        "title": "Setting up a KD-Box or HS-Box",
+        "href": "/guides/setup/",
+        "excerpt": "From unboxing to hashing in nine steps, with notes for each box where they differ.",
+        "tags": ["KD-Box", "HS-Box", "Setup", "Pool"],
     },
 ]
 
@@ -511,6 +509,174 @@ page(
   <ul class="grid guides">{"".join(guide_card(g) for g in GUIDES)}</ul>
   <p class="fine units-foot">New to all of this? <a href="/start/">Start here</a>.</p>
 </div></section>""",
+    current="/guides/",
+)
+
+WIRING = """<figure class="wiring">
+  <svg viewBox="0 0 640 400" role="img" aria-labelledby="wiring-t">
+    <title id="wiring-t">How a KD-Box or HS-Box connects: a wall outlet feeds the 12 volt power supply, which feeds the box through a 6-pin cable. An Ethernet cable joins the box to your router, and your laptop is on the same router.</title>
+    <g fill="none" stroke-linecap="round">
+      <path d="M150 88 V136" stroke="#55524E" stroke-width="4"/>
+      <path d="M150 206 V240 Q150 262 172 262 H236 Q258 262 258 284 V308" stroke="#9B091C" stroke-width="8"/>
+      <path d="M490 206 V240 Q490 262 468 262 H404 Q382 262 382 284 V308" stroke="#1C1B1A" stroke-width="5"/>
+      <path d="M490 88 V136" stroke="#55524E" stroke-width="4" stroke-dasharray="2 10"/>
+    </g>
+    <g fill="#FFFFFF" stroke="#D9D6D1" stroke-width="2">
+      <rect x="40" y="18" width="220" height="70" rx="8"/><rect x="40" y="136" width="220" height="70" rx="8"/>
+      <rect x="380" y="18" width="220" height="70" rx="8"/><rect x="380" y="136" width="220" height="70" rx="8"/>
+    </g>
+    <rect x="200" y="308" width="240" height="78" rx="8" fill="#1C1B1A"/>
+    <g font-family="Archivo, Arial, sans-serif" font-size="23" font-weight="700" text-anchor="middle" fill="#1C1B1A">
+      <text x="150" y="61">Wall outlet</text><text x="150" y="179">Power supply</text>
+      <text x="490" y="61">Your laptop</text><text x="490" y="179">Router</text>
+      <text x="320" y="355" fill="#FFFFFF">Your miner</text>
+    </g>
+    <g font-family="Archivo, Arial, sans-serif" font-size="20" fill="#55524E">
+      <text x="36" y="298">6-pin cable</text><text x="604" y="298" text-anchor="end">Ethernet cable</text>
+    </g>
+  </svg>
+  <figcaption>Connect both cables while the power supply is switched off.</figcaption>
+</figure>"""
+
+page(
+    "guides/setup/",
+    "Setting up a KD-Box or HS-Box",
+    "How to set up a Goldshell KD-Box or HS-Box to mine Bitcoin on BLAKE2b: inspection, power, network, mode and pool settings.",
+    f"""<section class="wrap block page-head narrow">
+  <p class="crumbs"><a href="/guides/">Guides</a> / Setting up a KD-Box or HS-Box</p>
+  <h1>Setting up a <span class="nowrap">KD-Box</span> or <span class="nowrap">HS-Box</span></h1>
+  <p class="lede">Both boxes plug in the same way. Their software is different, so steps 6 to 9 have a note for each one. Read it through once before you plug anything in.</p>
+
+  <h2>How the two boxes differ</h2>
+  <table class="compare">
+    <tr><td></td><th scope="col">KD-Box</th><th scope="col">HS-Box</th></tr>
+    <tr><th scope="row">Software</th><td>Converted to mine BLAKE2b</td><td>Goldshell's own</td></tr>
+    <tr><th scope="row">You manage it in</th><td>Crossbill Mining Dashboard</td><td>Its own web page</td></tr>
+    <tr><th scope="row">Mining mode</th><td>Already set</td><td>Set to blake2b(SC)</td></tr>
+    <tr><th scope="row">Reset button</th><td>Do not use it</td><td>Safe to use</td></tr>
+  </table>
+
+  <h2>Have these ready</h2>
+  <ul class="plain">
+    <li><strong>A 12 V power supply</strong> with a free 6-pin cable. See which ones fit a <a href="/shop/kd-box/#psu">KD-Box</a> or an <a href="/shop/hs-box/#psu">HS-Box</a>.</li>
+    <li><strong>An Ethernet cable</strong> and a free port on your router.</li>
+    <li><strong>A laptop</strong> on the same home network. Turn off any VPN while you do this.</li>
+    <li><strong>A new XBT address</strong> made for mining, from a wallet you control. Do not use an address that ever held coins on the older SHA-256 chain.</li>
+    <li><strong>Somewhere to point the miner.</strong> That is your own gateway or a pool. Step 8 explains the choice, so read it first.</li>
+    <li><strong>For a KD-Box only: Crossbill Mining Dashboard.</strong> It is free and runs on a StartOS server or on your own computer.</li>
+  </ul>
+
+  {WIRING}
+
+  <h2>1. Look it over</h2>
+  <p>Take the miner out of the box and check it in good light. The fans should be clean enough to turn freely, and nothing inside should rattle. Look closely at the power connector on the back.</p>
+  <p class="warn">If you see burn marks, melted plastic or bent pins, do not plug it in. Take photos and <a href="/contact/">email us</a>. See <a href="/shipping-returns/">shipping and returns</a> for how claims work.</p>
+
+  <h2>2. Pick its spot</h2>
+  <p>Place it on a hard surface with open space in front of and behind the fans. All the power it draws comes back out as heat, so it needs moving air. A KD-Box is the louder of the two, at roughly 50 to 55 dB.</p>
+
+  <h2>3. Switch the power supply off</h2>
+  <p>Turn the supply off and unplug it from the wall before you connect the miner. If the same supply already runs other miners, they have to go off too.</p>
+  <p class="warn">Never plug a miner into a supply that is switched on. It can spark at the connector, trip the supply, and damage every miner attached to it.</p>
+
+  <h2>4. Connect the cables</h2>
+  <ol class="plain">
+    <li>Plug the Ethernet cable into the miner and into your router.</li>
+    <li>Plug the 6-pin power cable into the miner. It fits one way only, so do not force it.</li>
+    <li>Give each connector a gentle tug. Nothing should be loose.</li>
+  </ol>
+
+  <h2>5. Power it on</h2>
+  <p>Plug the supply back into the wall and switch it on. The fans start, and the small lights by the Ethernet port come on when the network connection works. Give it a few minutes to start up.</p>
+
+  <h2>6. Find it on your network</h2>
+  <div class="unit-note">
+    <h3>KD-Box</h3>
+    <ol class="plain">
+      <li>Find the KD-Box in your router's list of devices and note its address, such as 192.168.1.87. Reserve that address in the router so it never changes.</li>
+      <li>Install Crossbill Mining Dashboard. On StartOS, add the Crossbill registry, <code>https://start9.crossbillwallet.com</code>, and install it from there. On your own computer, follow the steps on <a href="https://github.com/crossbill-wallet/kdbox-dashboard">its GitHub page</a>.</li>
+    </ol>
+    <p>The miner's own Goldshell page may open for a minute and then freeze. That is normal on a converted KD-Box.</p>
+  </div>
+  <div class="unit-note">
+    <h3>HS-Box</h3>
+    <ol class="plain">
+      <li>On your laptop, open <a href="https://find.goldshell.com">find.goldshell.com</a>. It lists the Goldshell miners on your home network, each with its own local address. Click the settings icon next to yours to open its page.</li>
+      <li>Sign in at the top right. The factory password is <code>123456789</code>. Change it on the System page once you are in.</li>
+    </ol>
+  </div>
+
+  <h2>7. Check that it mines BLAKE2b</h2>
+  <div class="unit-note">
+    <h3>KD-Box</h3>
+    <p>Nothing to set. We convert and test every KD-Box on BLAKE2b before we sell it.</p>
+    <p><strong>Do not update its firmware, and do not hold its reset button.</strong> Either one could undo the conversion or lock you out of the miner.</p>
+  </div>
+  <div class="unit-note">
+    <h3>HS-Box</h3>
+    <p>An HS-Box has two mining modes. In the miner settings, choose <strong>blake2b(SC)</strong> and apply it. The other mode, HNS, mines a different coin, so it earns no XBT and draws more power. We test it in the right mode, but check it anyway, and check it again after any reset.</p>
+  </div>
+
+  <h2>8. Tell it where to mine</h2>
+  <p>First decide what the miner connects to. This part is the same for both boxes.</p>
+  <h3>Your own gateway</h3>
+  <p>This is the way we do it, and the way the makers of Bitcoin Knots ask everyone to mine. You run a Bitcoin Knots node and a DATUM Gateway at home, on a StartOS server for example, and your miner connects to the gateway.</p>
+  <h3>A pool, with no gateway</h3>
+  <p>Without a node, you can connect the miner to a pool that accepts direct connections. The pool's own site gives the address and port.</p>
+  <p class="warn">Read the pool's rules for direct connections first. At some pools they are donations and pay you nothing. The Bitcoin Knots 29.4.3 release notes also say that people who mine without their own gateway should not expect to be paid in the future. <a href="https://xbt.live/pools/">Compare pools on xbt.live</a>.</p>
+  <h3>The details you need</h3>
+  <table class="specs">
+    <tr><th scope="row">Address</th><td>Your gateway's address at home, or the pool's address</td></tr>
+    <tr><th scope="row">Port</th><td>The stratum port. For the Datum Gateway (BLAKE2b) Companion on StartOS it is <code>23336</code></td></tr>
+    <tr><th scope="row">Worker or user</th><td>Your XBT address, a dot, and a name for this miner, with no spaces: <code>bc1q...xyz.box1</code></td></tr>
+    <tr><th scope="row">Password</th><td><code>x</code></td></tr>
+  </table>
+  <p>Use the gateway's stratum port, not the port of its web page. They are easy to mix up.</p>
+  <div class="unit-note">
+    <h3>KD-Box</h3>
+    <p>On StartOS, open Crossbill Mining Dashboard and run the action called <strong>Convert a KD Box</strong>. On your own computer, run <code>python3 kdbox_dashboard.py convert</code>. Enter the miner's address, then the pool address, port and worker. Leave the passwords empty.</p>
+    <p>Your KD-Box is already converted. The tool sees that, changes only the pool, and adds the miner to your dashboard. Until you do this, the miner earns nothing for you.</p>
+  </div>
+  <div class="unit-note">
+    <h3>HS-Box</h3>
+    <p>On the miner's page, open the miner settings and add a pool. The address and port go in one box, like this: <code>stratum+tcp://192.168.1.50:23336</code>. Then enter the user and password, and save.</p>
+  </div>
+
+  <h2>9. Check that it is hashing</h2>
+  <ol class="plain">
+    <li>Look at the hashrate: in Crossbill Mining Dashboard for a KD-Box, on the miner's own page for an HS-Box. It climbs slowly. Give it an hour, then compare the average with the one listed for your unit.</li>
+    <li>If you run a gateway, open its page. The number of connected miners should have gone up by one.</li>
+    <li>Look up your address on the pool's site. The new hashrate shows there after a while, and your share starts to grow.</li>
+    <li>For a KD-Box, watch the temperature for the first hour. It stops itself at 84 C to protect the chips.</li>
+  </ol>
+
+  <h2>When you can spend what you mine</h2>
+  <p>Newly mined XBT is locked for 25,920 blocks, about 180 days, before it can be spent. It is a rule of the network for every block found since November 2026, at every pool, and it is planned to last until September 2027. The coins are yours from the day the block is found.</p>
+
+  <h2>If something is not right</h2>
+  <p>On either box:</p>
+  <ul class="plain">
+    <li><strong>It is not on the network.</strong> Check both ends of the Ethernet cable, make sure your laptop is on the same network with no VPN, and wait five minutes.</li>
+    <li><strong>It is on but not hashing.</strong> Check the pool address, port and worker letter by letter.</li>
+    <li><strong>It smells hot or the plug is discolored.</strong> Switch the supply off at once and leave it off.</li>
+  </ul>
+  <div class="unit-note">
+    <h3>KD-Box</h3>
+    <ul class="plain">
+      <li><strong>It dropped off the dashboard after a power cut.</strong> Check whether your router gave it a new address. If the address is the same, run Convert a KD Box again with the same details, then switch the miner off and on.</li>
+      <li><strong>It stopped itself.</strong> The dashboard shows the reason. Check the fans and the airflow before you start it again.</li>
+    </ul>
+  </div>
+  <div class="unit-note">
+    <h3>HS-Box</h3>
+    <ul class="plain">
+      <li><strong>The password does not work.</strong> With the miner on, hold the reset button on the back for 5 to 10 seconds, until the lights flash. The password goes back to <code>123456789</code>. A reset also clears the pool settings, so repeat steps 7 and 8.</li>
+      <li><strong>It hashes but earns nothing.</strong> Check that the mode is blake2b(SC).</li>
+    </ul>
+  </div>
+  <p>Still stuck? <a href="/contact/">Email us</a> with your unit number and a photo of the screen. Cover up your wallet address first.</p>
+  <p>Next: <a href="/guides/power/">Powering your miners safely</a>.</p>
+</section>""",
     current="/guides/",
 )
 
@@ -573,12 +739,13 @@ page(
   <p>When you place an order, your XBT price is locked for a short time, shown as a countdown on your order page. Once your payment is seen on the network, the clock stops.</p>
   <h2>My payment is taking a long time. Is that a problem?</h2>
   <p>No. A payment sent with a very low network fee can take a while to confirm. Your price stays locked from the moment the payment is first seen, and your order page updates by itself.</p>
-  <h2>When does the shop open?</h2>
-  <p>Soon. Stock will appear on the machine pages when it does.</p>
+{"  <h2>When does the shop open?</h2><p>January 4th, 2027.</p>" if PRELAUNCH else ""}
   <h2>Do machines come with a power supply?</h2>
-  <p>Each listing says "PSU included" or "PSU sold separately". If it is sold separately, the machine page lists the supplies that fit.</p>
+  <p>No. Only the machine is sold. The <a href="/shop/kd-box/#psu">KD-Box</a> and <a href="/shop/hs-box/#psu">HS-Box</a> pages list the supplies that fit.</p>
   <h2>What do these machines mine?</h2>
   <p>Bitcoin on BLAKE2b. That is the only chain this shop serves.</p>
+  <h2>When can I spend what I mine?</h2>
+  <p>About 180 days after each block is found. The network holds newly mined coins for that long until September 2027. See <a href="/start/">what to expect</a>.</p>
 {SELL_FAQ}  <h2>How do I reach you?</h2>
   <p>Through {contact_html()}.</p>
 </section>""",
