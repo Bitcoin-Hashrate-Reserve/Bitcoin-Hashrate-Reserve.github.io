@@ -77,6 +77,8 @@
         return;
       }
     }
+    // Only so a finished visit can be counted. Empty when counting is turned off.
+    if (window.HRVisit) data.visit = window.HRVisit.id();
     sending = true;
     submit.disabled = true;
     submit.textContent = "Creating your order";

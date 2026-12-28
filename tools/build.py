@@ -90,14 +90,16 @@ def page(path, title, description, body, current="", scripts=(), frames="", refe
         "style-src 'self' 'unsafe-inline'; script-src 'self'; base-uri 'self'; form-action 'self'; "
         + (f"frame-src {frames}" if frames else "frame-src 'none'")
     )
-    script_tags = "".join(f'<script src="/assets/{name}" defer></script>\n' for name in ("shop.js", *scripts))
+    # Order pages are private, so visits to them are never counted.
+    counted = () if path == "order/" else ("visits.js",)
+    script_tags = "".join(f'<script src="/assets/{name}" defer></script>\n' for name in ("shop.js", *counted, *scripts))
     referrer_tag = f'<meta name="referrer" content="{referrer}">\n' if referrer else ""
     if noindex:
         referrer_tag += '<meta name="robots" content="noindex">\n'
     else:
         PAGES.append(path)
     html = f"""<!DOCTYPE html>
-<html lang="en" data-prelaunch="{1 if PRELAUNCH else 0}">
+<html lang="en" data-prelaunch="{1 if PRELAUNCH else 0}"{' data-page="/404"' if file else ''}>
 <head>
 <meta charset="utf-8">
 <meta http-equiv="Content-Security-Policy" content="{csp}">
@@ -973,14 +975,26 @@ page(
     "What this website does and does not collect.",
     """<section class="wrap block page-head narrow">
   <h1>Privacy</h1>
-  <p class="lede">This website sets no cookies and runs no trackers or analytics.</p>
+  <p class="lede">This website sets no cookies and uses no outside trackers or analytics companies.</p>
   <ul class="plain">
     <li>The pages, fonts and images all load from this site.</li>
     <li>To show live prices and stock, your browser asks this shop's own payment service at pay.hashrate-reserve.shop. No other site is contacted.</li>
-    <li>When you place an order, we keep your name, shipping address and email so we can ship it and email you about it. They are deleted 30 days after your order ships.</li>
+    <li>When you place an order, we keep your name, shipping address and email so we can ship it and email you about it. They are deleted 30 days after your order ships, or 7 days after an order ends without being completed.</li>
     <li>Your order page link is private. Anyone who has the link can see that order's status, but never your name or address.</li>
 """ + SELL_PRIVACY + """    <li>The site is hosted on GitHub Pages. GitHub may log visitor IP addresses, as any web host does.</li>
   </ul>
+
+  <h2 id="counting">How we count visits</h2>
+  <p>We count page visits, clicks and checkout steps ourselves, on our own server, to see which pages help people.</p>
+  <ul class="plain">
+    <li>Each count holds the page, the hour, what was clicked, the site that linked you here, whether you are on a phone or a computer, and a random number for that visit.</li>
+    <li>It never holds your name, your IP address or anything you type. Order pages are not counted.</li>
+    <li>The random number stays in the browser tab you are using. It is replaced after 30 minutes without activity and gone when you close the tab.</li>
+    <li>If you place an order, it is tied to that random number until it is paid or ends, so we can count finished orders. Then the tie is deleted.</li>
+    <li>Counts are deleted after 13 months. They are never sold or shared.</li>
+  </ul>
+  <p id="count-state" role="status"></p>
+  <p><button class="button quiet" id="count-toggle" type="button" hidden>Do not count my visits</button></p>
 </section>""",
 )
 
