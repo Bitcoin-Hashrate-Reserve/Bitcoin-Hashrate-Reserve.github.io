@@ -82,7 +82,7 @@ def page(path, title, description, body, current="", scripts=(), frames="", refe
     notice = (
         "Store Opening January 4th, 2027"
         if PRELAUNCH
-        else ""
+        else "The store is now live"  # shop.js adds whether orders are being taken right now
     )
     # Only this site's own files may run, and pages may only talk to the shop's payment service.
     csp = (
@@ -119,7 +119,7 @@ def page(path, title, description, body, current="", scripts=(), frames="", refe
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
-{f'<p class="notice">{notice}</p>' if notice else ""}
+{f'<p class="notice"{"" if PRELAUNCH else ' id="live-notice"'}>{notice}</p>' if notice else ""}
 {'' if path == "order/" else '<p class="offer-bar" id="offer-bar" role="status" hidden></p>'}
 <header class="top">
   <div class="wrap top-row">

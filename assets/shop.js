@@ -180,11 +180,19 @@
       : o.name + " offer saved. Buy two machines in one order " + (first === final ? "on " + first : "from " + first + " to " + final) + " and " + o.percent + "% comes off the total at checkout.";
   }
 
+  // The bar at the top once the store has opened. It never says orders are open when they are not.
+  function drawNotice(st) {
+    var bar = document.getElementById("live-notice");
+    if (!bar) return;
+    bar.textContent = st && st.open ? "The store is now live and accepting orders" : "Ordering is paused right now. Please check back soon.";
+  }
+
   function apply(st) {
     last = st;
     loaded = true;
     drawLists(st);
     drawOffer(st);
+    drawNotice(st);
     listeners.forEach(function (fn) { fn(st); });
   }
 
