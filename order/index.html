@@ -22,6 +22,7 @@
 <body>
 <a class="skip" href="#main">Skip to content</a>
 <p class="notice">Store Opening January 4th, 2027</p>
+
 <header class="top">
   <div class="wrap top-row">
     <a class="brand" href="/"><img src="/assets/img/hashrate-reserve-2.jpeg" width="473" height="173" alt="Bitcoin Hashrate Reserve"></a>
@@ -63,7 +64,8 @@
   <p id="od-again" hidden><a class="button" href="/shop/">Start a new order</a></p>
 
   <dl class="od-facts" id="od-facts" hidden>
-    <div><dt>Item</dt><dd id="od-item"></dd></div>
+    <div><dt id="od-item-label">Item</dt><dd id="od-item"></dd></div>
+    <div id="od-discount-row" hidden><dt>Discount</dt><dd id="od-discount"></dd></div>
     <div><dt>Amount</dt><dd><span id="od-amount2"></span> XBT</dd></div>
     <div id="od-conf-row"><dt>Confirmations</dt><dd id="od-conf"></dd></div>
     <div id="od-track-row" hidden><dt>Tracking</dt><dd id="od-tracking"></dd></div>

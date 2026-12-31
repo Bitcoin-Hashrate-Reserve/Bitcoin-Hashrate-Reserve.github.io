@@ -130,10 +130,61 @@
     });
   }
 
+  // An offer that comes with a link, such as ?utm_source=discord. This browser remembers it until the offer ends, so it
+  // still applies when the buyer comes back later. The payment service decides the real discount when an order is placed.
+  var landed = (new URLSearchParams(location.search).get("utm_source") || "").toLowerCase();
+
+  function store(where, key, value) {
+    try {
+      if (value === undefined) return window[where].getItem(key) || "";
+      if (value) window[where].setItem(key, value);
+      else window[where].removeItem(key);
+    } catch (e) { /* storage is switched off: the offer then lasts for this page only */ }
+    return value || "";
+  }
+
+  if (/^[a-z0-9][a-z0-9.-]{0,39}$/.test(landed)) store("sessionStorage", "hr-from", landed);
+  else landed = store("sessionStorage", "hr-from");
+
+  function myOffer(st) {
+    if (!st) return null;
+    var o = st.offer;
+    if (!o || !(o.percent > 0 && o.percent <= 50) || typeof o.source !== "string") {
+      store("localStorage", "hr-offer", "");
+      return null;
+    }
+    if (landed === o.source) store("localStorage", "hr-offer", o.source);
+    else if (store("localStorage", "hr-offer") !== o.source) return null;
+    return {
+      source: o.source, name: o.source.charAt(0).toUpperCase() + o.source.slice(1), percent: o.percent,
+      starts: o.starts, ends: o.ends, active: st.now >= o.starts && st.now < o.ends,
+    };
+  }
+
+  // Dates in the shop's own time zone, so everyone reads the same day.
+  function when(seconds, options) {
+    options.timeZone = "America/Indiana/Indianapolis";
+    return new Intl.DateTimeFormat("en-US", options).format(new Date(seconds * 1000));
+  }
+
+  function drawOffer(st) {
+    var bar = document.getElementById("offer-bar");
+    if (!bar) return;
+    var o = myOffer(st);
+    bar.hidden = !o;
+    if (!o) return;
+    var day = { month: "long", day: "numeric" };
+    var first = when(o.starts, day), final = when(o.ends - 60, day);
+    bar.textContent = o.active
+      ? o.name + " offer: buy two machines in one order and " + o.percent + "% comes off the total at checkout. Ends " + final + " at " + when(o.ends - 60, { hour: "numeric", minute: "2-digit" }) + " Eastern."
+      : o.name + " offer saved. Buy two machines in one order " + (first === final ? "on " + first : "from " + first + " to " + final) + " and " + o.percent + "% comes off the total at checkout.";
+  }
+
   function apply(st) {
     last = st;
     loaded = true;
     drawLists(st);
+    drawOffer(st);
     listeners.forEach(function (fn) { fn(st); });
   }
 
@@ -161,6 +212,7 @@
     unitTitle: unitTitle,
     unitState: unitState,
     unitsOf: unitsOf,
+    offer: myOffer,
     isCode: function (c) { return typeof c === "string" && CODE.test(c); },
     onStatus: function (fn) {
       listeners.push(fn);

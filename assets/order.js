@@ -51,7 +51,12 @@
     var steps = ["waiting", "seen", "paid", "shipped"];
     var at = steps.indexOf(o.state);
 
-    $("od-item").textContent = o.unit ? o.model_name + ", unit " + o.unit : o.qty + " x " + o.model_name;
+    var names = (o.units || []).map(function (u) { return u.model_name + ", unit " + u.code; });
+    if (!names.length) names = [o.unit ? o.model_name + ", unit " + o.unit : o.qty + " x " + o.model_name];
+    $("od-item-label").textContent = names.length > 1 ? "Items" : "Item";
+    $("od-item").textContent = names.join("\n");
+    $("od-discount-row").hidden = !o.discount_percent;
+    if (o.discount_percent) $("od-discount").textContent = o.discount_percent + "% off " + o.full_xbt + " XBT";
     $("od-amount").textContent = o.amount_xbt;
     $("od-amount2").textContent = o.amount_xbt;
     $("od-address").textContent = o.address;

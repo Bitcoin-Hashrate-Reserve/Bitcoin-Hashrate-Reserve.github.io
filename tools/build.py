@@ -120,6 +120,7 @@ def page(path, title, description, body, current="", scripts=(), frames="", refe
 <body>
 <a class="skip" href="#main">Skip to content</a>
 {f'<p class="notice">{notice}</p>' if notice else ""}
+{'' if path == "order/" else '<p class="offer-bar" id="offer-bar" role="status" hidden></p>'}
 <header class="top">
   <div class="wrap top-row">
     <a class="brand" href="/"><img src="/assets/img/hashrate-reserve-2.jpeg" width="473" height="173" alt="{SITE}"></a>
@@ -762,6 +763,8 @@ page(
   <p>In XBT only. There are no cards, bank transfers or other coins.</p>
   <h2>Why does the price change?</h2>
   <p>Each machine has a steady value, and the page shows what that is worth in XBT right now. When the XBT market price moves, the XBT amount moves with it. The price data comes from <a href="https://xbt.live">xbt.live</a>.</p>
+  <h2>Can I buy two machines at once?</h2>
+  <p>Yes, up to two in one order. Open one machine, click Buy, then add the second at checkout. You make one payment, and both go to the same address.</p>
   <h2>How long is my price held?</h2>
   <p>When you place an order, your XBT price is locked for a short time, shown as a countdown on your order page. Once your payment is seen on the network, the clock stops.</p>
   <h2>My payment is taking a long time. Is that a problem?</h2>
@@ -789,10 +792,14 @@ page(
   <noscript><p class="alert">Ordering needs JavaScript turned on.</p></noscript>
   <p class="alert" id="co-closed" hidden></p>
   <form id="co-form" class="form" novalidate>
+    <p class="alert" id="co-changed" role="alert" hidden></p>
     <div class="summary" aria-live="polite">
       <p class="summary-item" id="co-item">Loading your unit</p>
+      <dl class="co-lines" id="co-lines"></dl>
       <p id="co-summary"></p>
     </div>
+    <div class="field" id="co-second-field" hidden><label for="co-second">Add a second machine?</label><select id="co-second" name="second" autocomplete="off"></select>
+      <p class="hint" id="co-offer" hidden></p></div>
 
     <h2>Ship to</h2>
     <div class="field"><label for="co-name">Full name</label><input id="co-name" name="name" autocomplete="name" maxlength="100" required></div>
@@ -860,7 +867,8 @@ page(
   <p id="od-again" hidden><a class="button" href="/shop/">Start a new order</a></p>
 
   <dl class="od-facts" id="od-facts" hidden>
-    <div><dt>Item</dt><dd id="od-item"></dd></div>
+    <div><dt id="od-item-label">Item</dt><dd id="od-item"></dd></div>
+    <div id="od-discount-row" hidden><dt>Discount</dt><dd id="od-discount"></dd></div>
     <div><dt>Amount</dt><dd><span id="od-amount2"></span> XBT</dd></div>
     <div id="od-conf-row"><dt>Confirmations</dt><dd id="od-conf"></dd></div>
     <div id="od-track-row" hidden><dt>Tracking</dt><dd id="od-tracking"></dd></div>
@@ -885,6 +893,7 @@ page(
     <li>Your order ships within 3 business days after your payment is confirmed on the network.</li>
     <li>Shipping is included in the price. There is no separate shipping charge.</li>
     <li>We ship within the United States only.</li>
+    <li>Two machines in one order go to the same address. They may arrive in separate boxes, each with its own tracking number.</li>
     <li>You get an email with your tracking number when your order ships, and it also appears on your order page.</li>
     <li>Only the box miner is sold. A power supply is never included. Each machine page lists the power supplies that fit it.</li>
   </ul>
@@ -937,6 +946,8 @@ page(
   <ul class="plain">
     <li>Payment is in XBT only, which is Bitcoin on the BLAKE2b chain.</li>
     <li>The price shown on the site follows the market. The exact XBT amount for your order is fixed when you place it and is held for the time shown on your order page.</li>
+    <li>An order can hold one or two machines, paid for in one payment.</li>
+    <li>When we run an offer, it applies to orders that meet its conditions and are placed before it ends. The discount is shown at checkout before you order.</li>
     <li>Once your payment is seen on the network, your price stays locked even if confirmation takes a while.</li>
     <li>Your order is paid when your payment has the number of network confirmations shown on your order page.</li>
     <li>Payments on the network cannot be reversed. Send only XBT, to the exact address on your order page.</li>
@@ -952,6 +963,7 @@ page(
   <ul class="plain">
     <li>All sales are final and returns are not accepted. The full policy is on the <a href="/shipping-returns/">Shipping and returns</a> page.</li>
     <li>Refunds, when granted, are sent in XBT, to the refund address you gave at checkout or one you confirm by email.</li>
+    <li>If one machine in a discounted order is refunded, the refund is based on what you paid for that machine after the discount.</li>
     <li>We may cancel and refund an order if we cannot fulfil it.</li>
   </ul>
 
@@ -980,6 +992,7 @@ page(
     <li>The pages, fonts and images all load from this site.</li>
     <li>To show live prices and stock, your browser asks this shop's own payment service at pay.hashrate-reserve.shop. No other site is contacted.</li>
     <li>When you place an order, we keep your name, shipping address and email so we can ship it and email you about it. They are deleted 30 days after your order ships, or 7 days after an order ends without being completed.</li>
+    <li>If you come through a link that carries an offer, your browser remembers the offer until it ends, so it still applies when you come back. If you use it, your order records which offer it was.</li>
     <li>Your order page link is private. Anyone who has the link can see that order's status, but never your name or address.</li>
 """ + SELL_PRIVACY + """    <li>The site is hosted on GitHub Pages. GitHub may log visitor IP addresses, as any web host does.</li>
   </ul>

@@ -96,7 +96,7 @@
   var form = document.getElementById("co-form");
   if (form) {
     form.addEventListener("input", function (e) {
-      if (formSent || !e.isTrusted) return;
+      if (formSent || !e.isTrusted || e.target.name === "second") return;
       formSent = true;
       send("form");
     });

@@ -21,6 +21,7 @@
 <body>
 <a class="skip" href="#main">Skip to content</a>
 <p class="notice">Store Opening January 4th, 2027</p>
+<p class="offer-bar" id="offer-bar" role="status" hidden></p>
 <header class="top">
   <div class="wrap top-row">
     <a class="brand" href="/"><img src="/assets/img/hashrate-reserve-2.jpeg" width="473" height="173" alt="Bitcoin Hashrate Reserve"></a>
@@ -34,10 +35,14 @@
   <noscript><p class="alert">Ordering needs JavaScript turned on.</p></noscript>
   <p class="alert" id="co-closed" hidden></p>
   <form id="co-form" class="form" novalidate>
+    <p class="alert" id="co-changed" role="alert" hidden></p>
     <div class="summary" aria-live="polite">
       <p class="summary-item" id="co-item">Loading your unit</p>
+      <dl class="co-lines" id="co-lines"></dl>
       <p id="co-summary"></p>
     </div>
+    <div class="field" id="co-second-field" hidden><label for="co-second">Add a second machine?</label><select id="co-second" name="second" autocomplete="off"></select>
+      <p class="hint" id="co-offer" hidden></p></div>
 
     <h2>Ship to</h2>
     <div class="field"><label for="co-name">Full name</label><input id="co-name" name="name" autocomplete="name" maxlength="100" required></div>
